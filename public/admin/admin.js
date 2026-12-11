@@ -3,7 +3,7 @@
   'use strict';
 
   var app = document.getElementById('app');
-  var state = { user: null, features: {}, pkg: 1 };
+  var state = { user: null, features: {}, pkg: 1, unreadMessages: 0 };
 
   // ------------------------------------------------------------ utilidades
   function esc(v) {
@@ -50,6 +50,17 @@
     return '<span class="pill ' + cls + '">' + esc(status) + '</span>';
   }
 
+  // Actualiza solo el badge flotante sin recargar la vista
+  function updateMessagesBadge() {
+    var link = document.querySelector('.tabs a[href="#/mensajes"]');
+    if (!link) return;
+    var old = link.querySelector('.badge-dot');
+    if (old) old.remove();
+    if (state.unreadMessages > 0) {
+      link.insertAdjacentHTML('beforeend', '<span class="badge-dot">' + state.unreadMessages + '</span>');
+    }
+  }
+
   // ------------------------------------------------------------ ingreso
   function showLogin(message) {
     app.innerHTML = '<form class="login" id="login-form"><h1>Panel del local</h1>' +
@@ -74,6 +85,7 @@
     }).then(function (sum) {
       state.features = sum.features;
       state.pkg = sum.package;
+      state.unreadMessages = sum.messages || 0;
       route();
     }).catch(function () { showLogin(); });
   }
@@ -83,7 +95,7 @@
     var f = state.features;
     var owner = state.user.role === 'owner';
     var items = [['resumen', 'Resumen']];
-    if (owner) items.push(['productos', 'Productos']); // solo el dueño cambia prendas, precios y fotos
+    if (owner) items.push(['productos', 'Productos']);
     if (f.stock) items.push(['stock', 'Stock']);
     if (f.localSales) items.push(['local', 'Vendí en el local']);
     if (f.orders) items.push(['pedidos', 'Pedidos']);
@@ -107,7 +119,10 @@
       '<a class="btn sm" href="/" target="_blank" rel="noopener">Ver tienda</a>' +
       '<button class="btn sm" type="button" id="logout">Salir</button></div>' +
       '<nav class="tabs" aria-label="Secciones">' + items.map(function (i) {
-        return '<a href="#/' + i[0] + '"' + (i[0] === id ? ' aria-current="page"' : '') + '>' + esc(i[1]) + '</a>';
+        var badgeDot = (i[0] === 'mensajes' && state.unreadMessages > 0)
+          ? '<span class="badge-dot">' + state.unreadMessages + '</span>'
+          : '';
+        return '<a href="#/' + i[0] + '"' + (i[0] === id ? ' aria-current="page"' : '') + '>' + esc(i[1]) + badgeDot + '</a>';
       }).join('') + '</nav></header><main class="content" id="view"><p class="muted">Cargando…</p></main>';
 
     document.getElementById('logout').addEventListener('click', function () {
@@ -124,10 +139,17 @@
   // ------------------------------------------------------------ resumen
   VIEWS.resumen = function (m) {
     return api('/api/admin/summary').then(function (d) {
+      state.unreadMessages = d.messages || 0;
+      updateMessagesBadge();
       var cards = [['#/productos', d.products, 'prendas activas']];
       if (d.pendingOrders !== undefined) cards.push(['#/pedidos', d.pendingOrders, 'pedidos pendientes'], ['#/pedidos', d.toShip, 'pagados para enviar']);
       if (d.lowStock !== undefined) cards.push(['#/stock', d.lowStock, 'talles con 1 o 2 unidades'], ['#/stock', d.soldOut, 'talles agotados']);
-      if (d.salesToday !== undefined) cards.push(['#/local', fmt(d.salesToday), 'vendido hoy en el local']);
+      if (d.salesToday !== undefined || d.onlineToday !== undefined) {
+        var lt = d.salesToday || 0, ot = d.onlineToday || 0, lm = d.salesMonth || 0, om = d.onlineMonth || 0;
+        cards.push(['#/pedidos', fmt(lt + ot), 'vendido hoy (local ' + fmt(lt) + ' + online ' + fmt(ot) + ')'],
+                   ['#/pedidos', fmt(lm + om), 'vendido en el mes (local ' + fmt(lm) + ' + online ' + fmt(om) + ')']);
+      }
+      if (d.receivableCount) cards.push(['#/pedidos', fmt(d.receivableTotal), 'por cobrar en ' + d.receivableCount + ' pedido' + (d.receivableCount === 1 ? '' : 's') + ' pendiente' + (d.receivableCount === 1 ? '' : 's') + ' (no cuentan como venta hasta cobrarlos)']);
       cards.push(['#/mensajes', d.messages, 'mensajes sin atender']);
       m.innerHTML = '<div class="bar-title"><h2>Resumen</h2><div class="row-inline">' +
         (state.features.localSales ? '<a class="btn pri" href="#/local">Vendí en el local</a>' : '') +
@@ -330,7 +352,7 @@
       };
       m.onchange = function (e) {
         if (!e.target.classList.contains('stk')) return;
-        if (e.target.value.trim() === '') { VIEWS.stock(m).catch(fail); return; } // campo vacío: se restaura el valor real
+        if (e.target.value.trim() === '') { VIEWS.stock(m).catch(fail); return; }
         adjust({ set: Number(e.target.value) }, Number(e.target.dataset.id));
       };
       m.oninput = function (e) {
@@ -410,15 +432,83 @@
     void cache;
     return load();
   };
+  
+    // ------------------------------------------------------------ imprimir ticket
+  function printTicket(o) {
+    var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
+    
+    // Preguntamos qué tipo de ticket quiere
+    var tipo = confirm('¿Cómo querés el ticket?\n\n[ACEPTAR] = Tirita (Térmico 80mm)\n[CANCELAR] = Hoja A4 (Formal)');
+    
+    var styleTirita = 'body { font-family: monospace; padding: 10px; max-width: 300px; margin: 0 auto; color: #000; font-size: 12px; }' +
+      'h1 { text-align: center; font-size: 14px; margin: 0 0 5px; } .center { text-align: center; }' +
+      '.line { border-bottom: 1px dashed #000; margin: 8px 0; }' +
+      '.table { width: 100%; border-collapse: collapse; } .table td { padding: 4px 0; vertical-align: top; }' +
+      '.right { text-align: right; } .bold { font-weight: bold; }' +
+      '@media print { body { padding: 0; margin: 0; width: 80mm; } }';
+
+    var styleA4 = 'body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; color: #000; font-size: 14px; }' +
+      'h1 { text-align: center; font-size: 20px; margin-bottom: 5px; } .header { text-align: center; margin-bottom: 20px; border-bottom: 2px dashed #000; padding-bottom: 10px; }' +
+      '.meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; } .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }' +
+      '.table th { text-align: left; border-bottom: 1px solid #000; padding-bottom: 5px; } .table td { padding: 8px 0; border-bottom: 1px dotted #ccc; vertical-align: top; }' +
+      '.totals { text-align: right; margin-top: 10px; font-size: 16px; font-weight: bold; } .footer { margin-top: 30px; text-align: center; font-size: 12px; border-top: 1px dashed #000; padding-top: 10px; }';
+
+    var itemsTirita = o.items.map(function (i) {
+      return '<tr><td>' + i.quantity + 'x ' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td><td class="right">' + fmt(i.quantity * i.price) + '</td></tr>';
+    }).join('');
+
+    var itemsA4 = o.items.map(function (i) {
+      return '<tr><td>' + i.quantity + '</td><td>' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td></tr>';
+    }).join('');
+
+    var html = '';
+
+    if (tipo) {
+      // DISEÑO TIRITA
+      html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleTirita + '</style></head><body>' +
+        '<div class="center"><h1>ELLAS TAMBIÉN</h1></div>' +
+        '<div class="center" style="font-size:10px">Ticket #' + esc(o.code) + '<br>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div>' +
+        '<div class="line"></div>' +
+        '<div>Cliente: ' + esc(o.customer_name) + '</div>' +
+        '<div>Pago: ' + esc(PAY[o.payment_method] || o.payment_method) + '</div>' +
+        '<div>Entrega: ' + (o.delivery_method === 'retiro' ? 'Retira en local' : 'Envío') + '</div>' +
+        '<div class="line"></div>' +
+        '<table class="table">' + itemsTirita + '</table>' +
+        '<div class="line"></div>' +
+        (o.shipping_cost ? '<div class="right">Envío: ' + fmt(o.shipping_cost) + '</div>' : '') +
+        '<div class="right bold" style="font-size:14px; margin-top:5px;">TOTAL: ' + fmt(o.total) + '</div>' +
+        '<div class="line" style="margin-top:20px"></div>' +
+        '<div class="center" style="font-size:10px">¡Gracias por tu compra!<br>ellas-tambien-tienda.com</div>' +
+        '</body></html>';
+    } else {
+      // DISEÑO A4
+      html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleA4 + '</style></head><body>' +
+        '<div class="header"><h1>Ticket de Pedido</h1><div><strong>#' + esc(o.code) + '</strong></div><div>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div></div>' +
+        '<div class="meta"><div><strong>Cliente:</strong> ' + esc(o.customer_name) + '</div><div><strong>Pago:</strong> ' + esc(PAY[o.payment_method] || o.payment_method) + '</div><div><strong>Entrega:</strong> ' + (o.delivery_method === 'retiro' ? 'Retira en local' : 'Envío a domicilio') + '</div></div>' +
+        '<table class="table"><thead><tr><th>Cant.</th><th>Descripción</th></tr></thead><tbody>' + itemsA4 + '</tbody></table>' +
+        '<div class="totals">' + (o.shipping_cost ? 'Envío: ' + fmt(o.shipping_cost) + '<br>' : '') + 'TOTAL: ' + fmt(o.total) + '</div>' +
+        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') + '</div>' +
+        '</body></html>';
+    }
+
+    var win = window.open('', '_blank');
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(function() { win.print(); }, 500);
+  }
 
   // ------------------------------------------------------------ pedidos
+    // ------------------------------------------------------------ pedidos
   VIEWS.pedidos = function (m) {
     var filter = '';
     var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
+    var currentOrders = []; // <-- IMPORTANTE: variable para que el botón imprimir encuentre el pedido
 
     function actionsFor(o) {
       var a = [];
       if (o.status === 'pendiente') a.push(['pagado', 'Marcar pagado']);
+      if (o.status === 'pendiente' && o.delivery_method === 'retiro') a.push(['entregado', 'Cobrado y entregado']);
       if (o.status === 'pagado' && o.delivery_method === 'envio') a.push(['enviado', 'Marcar enviado']);
       if (o.status === 'pagado' || o.status === 'enviado') a.push(['entregado', 'Marcar entregado']);
       return a;
@@ -426,6 +516,7 @@
 
     function load() {
       return api('/api/admin/orders' + (filter ? '?status=' + filter : '')).then(function (d) {
+        currentOrders = d.orders; // <-- IMPORTANTE: guardamos los pedidos acá
         var opts = ['', 'pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'].map(function (s) {
           return '<option value="' + s + '"' + (s === filter ? ' selected' : '') + '>' + (s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Todos') + '</option>';
         }).join('');
@@ -438,7 +529,10 @@
                 ' · Pago: ' + esc(PAY[o.payment_method]) + ' · <strong style="color:var(--ink)">' + fmt(o.total) + '</strong>' + (o.shipping_cost ? ' (envío ' + fmt(o.shipping_cost) + ')' : '') + '</div>' +
               (o.receipt_at ? '<div class="receipt-tag">Comprobante cargado el ' + esc(String(o.receipt_at).slice(0, 16).replace('T', ' ')) + ' · <a target="_blank" rel="noopener" href="/api/admin/orders/' + o.id + '/receipt">Ver comprobante</a></div>' : '') +
               (o.notes ? '<div class="muted">Notas: ' + esc(o.notes).replace(/\n/g, '<br>') + '</div>' : '') +
-              '<div class="actions"><a class="btn sm" target="_blank" rel="noopener" href="' + esc(o.whatsapp) + '">WhatsApp al cliente</a>' +
+              
+              // BOTÓN NUEVO
+              '<div class="actions"><button class="btn sm" data-act="print" data-id="' + o.id + '">Imprimir ticket</button>' +
+              '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(o.whatsapp) + '">WhatsApp al cliente</a>' +
               actionsFor(o).map(function (a) { return '<button class="btn sm pri" data-act="status" data-id="' + o.id + '" data-s="' + a[0] + '">' + a[1] + '</button>'; }).join('') +
               (canCancel ? '<button class="btn sm danger" data-act="askcancel" data-id="' + o.id + '">Cancelar pedido</button>' : '') + '</div>' +
               '<div class="confirm" id="cf-' + o.id + '" hidden>Se cancela el pedido y las prendas vuelven al stock. <button class="btn sm danger" data-act="status" data-id="' + o.id + '" data-s="cancelado">Sí, cancelar</button><button class="btn sm" data-act="nocancel" data-id="' + o.id + '">No</button></div></article>';
@@ -449,6 +543,15 @@
     m.onclick = function (e) {
       var b = e.target.closest('[data-act]');
       if (!b) return;
+
+      // ACÁ ATRAPAMOS EL CLIC DE IMPRIMIR (Usa currentOrders, no 'd')
+      if (b.dataset.act === 'print') {
+        var oid = Number(b.dataset.id);
+        var order = currentOrders.find(function (o) { return o.id === oid; });
+        if (order) printTicket(order);
+        return;
+      }
+
       if (b.dataset.act === 'askcancel') document.getElementById('cf-' + b.dataset.id).hidden = false;
       if (b.dataset.act === 'nocancel') document.getElementById('cf-' + b.dataset.id).hidden = true;
       if (b.dataset.act === 'status') {
@@ -456,7 +559,9 @@
           .then(function () { toast('Pedido actualizado'); return load(); }).catch(fail);
       }
     };
+    
     m.onchange = function (e) { if (e.target.id === 'o-filter') { filter = e.target.value; load().catch(fail); } };
+    
     return load();
   };
 
@@ -466,15 +571,35 @@
       var customers = r[0].customers;
       var products = r[1].products.filter(function (p) { return p.active; });
       m.innerHTML = '<div class="bar-title"><h2>Clientes y avisos</h2></div>' +
-        '<div class="panel"><h3>Avisar por WhatsApp</h3><p class="muted">Se arma un mensaje para los clientes que aceptaron recibir novedades y ya compraron de la misma categoría. Se abre un chat por cada uno.</p>' +
+        '<div class="panel"><h3>Avisar por WhatsApp</h3><p class="muted">Se arma un mensaje para las clientas que aceptaron recibir novedades y ya compraron de la misma categoría, más las que cargaste a mano. Se abre un chat por cada una.</p>' +
         '<div class="row-inline"><label class="field"><span>Prenda</span><select id="n-prod">' + products.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('') + '</select></label>' +
         '<label class="field"><span>Mensaje</span><select id="n-tpl"><option value="nuevo">Llegó mercadería nueva</option><option value="ultimos">Últimos talles</option></select></label>' +
         '<button class="btn pri" type="button" data-act="preview">Ver clientes</button></div><div id="n-list" style="margin-top:14px"></div></div>' +
+        '<div class="panel"><h3>Agregar clienta</h3><p class="muted">Para las que compran en el local. Tildá la casilla solo si te dijo que quiere recibir novedades por WhatsApp.</p>' +
+        '<div class="form-grid"><label class="field"><span>Nombre</span><input id="cu-name" autocomplete="off"></label>' +
+        '<label class="field"><span>WhatsApp (con código de área)</span><input id="cu-phone" type="tel" placeholder="Ej.: 3464 123456" autocomplete="off"></label>' +
+        '<label class="field"><span>Correo (opcional)</span><input id="cu-email" type="email" autocomplete="off"></label>' +
+        '<label class="check wide"><input type="checkbox" id="cu-ok"> Me dijo que quiere recibir novedades por WhatsApp</label></div>' +
+        '<p><button class="btn pri" type="button" data-act="addcust">Guardar clienta</button></p></div>' +
         '<h3>Base de clientes (' + customers.length + ')</h3>' +
-        (customers.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Compras</th><th>Acepta avisos</th><th>Última compra</th></tr></thead><tbody>' + customers.map(function (c) {
-          return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.phone) + '</td><td>' + c.orders_count + '</td><td>' + (c.accepts_marketing ? '<span class="pill ok">Sí</span>' : '<span class="pill off">No</span>') + '</td><td>' + esc(String(c.last_order_at || '').slice(0, 10)) + '</td></tr>';
+        (customers.length ? '<div class="table-wrap"><table class="table"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Compras</th><th>Acepta avisos</th><th>Última compra</th><th></th></tr></thead><tbody>' + customers.map(function (c) {
+          return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.phone) + '</td><td>' + c.orders_count + '</td><td>' + (c.accepts_marketing ? '<span class="pill ok">Sí</span>' : '<span class="pill off">No</span>') + '</td><td>' + esc(String(c.last_order_at || '').slice(0, 10)) + '</td>' +
+            '<td><button class="btn sm" type="button" data-act="optin" data-id="' + c.id + '" data-v="' + (c.accepts_marketing ? 0 : 1) + '">' + (c.accepts_marketing ? 'Dar de baja' : 'Activar avisos') + '</button></td></tr>';
         }).join('') + '</tbody></table></div>' : '<p class="muted">Los clientes se cargan solos cuando hacen un pedido en la tienda.</p>');
       m.onclick = function (e) {
+        var ob = e.target.closest('[data-act="optin"]');
+        if (ob) {
+          api('/api/admin/customers/' + ob.dataset.id, { method: 'PATCH', body: { accepts_marketing: ob.dataset.v === '1' } })
+            .then(function () { toast(ob.dataset.v === '1' ? 'Recibirá avisos' : 'Dada de baja de los avisos'); return VIEWS.clientes(m); }).catch(fail);
+          return;
+        }
+        if (e.target.closest('[data-act="addcust"]')) {
+          api('/api/admin/customers', { method: 'POST', body: {
+            name: document.getElementById('cu-name').value, phone: document.getElementById('cu-phone').value,
+            email: document.getElementById('cu-email').value, accepts_marketing: document.getElementById('cu-ok').checked
+          } }).then(function (r) { toast(r.existed ? 'Esa clienta ya estaba: se actualizó' : 'Clienta guardada'); return VIEWS.clientes(m); }).catch(fail);
+          return;
+        }
         if (!e.target.closest('[data-act="preview"]')) return;
         var list = document.getElementById('n-list');
         var pid = document.getElementById('n-prod').value;
@@ -544,6 +669,8 @@
   // ------------------------------------------------------------ mensajes
   VIEWS.mensajes = function (m) {
     return api('/api/admin/messages').then(function (d) {
+      state.unreadMessages = d.messages.filter(function (x) { return !x.handled; }).length;
+      updateMessagesBadge();
       m.innerHTML = '<div class="bar-title"><h2>Mensajes</h2></div>' + (d.messages.length ? d.messages.map(function (x) {
         return '<article class="order"' + (x.handled ? ' style="opacity:.65"' : '') + '><div class="top"><strong>' + esc(x.name) + (x.type === 'arrepentimiento' ? ' <span class="pill bad">Arrepentimiento</span>' : '') + '</strong><span class="muted">' + esc(String(x.created_at).slice(0, 16)) + '</span></div>' +
           '<div class="muted">' + [x.email, x.phone, x.order_code ? 'Pedido ' + x.order_code : ''].filter(Boolean).map(esc).join(' · ') + '</div>' +

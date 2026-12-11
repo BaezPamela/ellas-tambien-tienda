@@ -1,18 +1,21 @@
 /* ============================================================
    PALETA Y TIPOGRAFÍA DEL LOCAL
    Para cambiar la identidad visual de toda la tienda alcanza con editar estos valores.
-   (Paleta provisoria: reemplazala por los colores reales del local.)
+   Paleta de Ellas También: #CFB7AA (nude) y #EBDBCC (beige claro), tomada del logo.
+   Los colores de botones y links son un tono más oscuro del nude para que el texto
+   blanco se lea bien (contraste mínimo 4.5:1).
    ============================================================ */
 :root {
-  --brand: #B03A6B;        /* color principal: botones, links, detalles */
-  --brand-dark: #862A50;   /* hover del color principal */
-  --brand-soft: #F8E8EF;   /* fondo suave del color principal */
+  --accent: #CFB7AA;       /* nude de la paleta: bordes de encabezado, detalles decorativos */
+  --brand: #8C6B58;        /* color principal: botones, links (nude oscurecido para que se lea) */
+  --brand-dark: #6E5142;   /* hover del color principal */
+  --brand-soft: #EBDBCC;   /* beige de la paleta: fondos suaves */
 
-  --ink: #211A1E;          /* texto principal */
-  --muted: #6B6068;        /* texto secundario */
-  --line: #E8DFE3;         /* bordes */
+  --ink: #3B2A1F;          /* texto principal (marrón del logo) */
+  --muted: #74625A;        /* texto secundario */
+  --line: #E3D2C5;         /* bordes */
   --bg: #FFFFFF;           /* fondo de la página */
-  --bg-soft: #FAF5F7;      /* fondo de secciones alternas */
+  --bg-soft: #F7F0E9;      /* fondo de secciones alternas */
 
   --ok: #17784A;
   --warn: #9A4A06;

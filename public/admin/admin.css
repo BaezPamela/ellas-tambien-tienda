@@ -108,5 +108,28 @@ textarea { resize: vertical; }
 .photo-box { margin-top: 10px; }
 .photo-box .photos { margin: 8px 0; }
 
-.receipt-tag { background: #E8F5EC; color: #1E6B3A; border-radius: 8px; padding: 8px 12px; font-size: .92rem; }
-.receipt-tag a { color: inherit; font-weight: 600; }
+/* Badge flotante de mensajes sin atender */
+.tabs a {
+  position: relative !important;
+}
+.tabs .badge-dot {
+  position: absolute;
+  top: -5px;        /* antes -6px */
+  right:-4px;      /* antes -6px */
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #d33;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+  z-index: 5;
+}
+.tabs {
+  overflow: visible;
+}

@@ -3,7 +3,7 @@
   'use strict';
 
   var app = document.getElementById('app');
-  var state = { user: null, features: {}, pkg: 1 };
+  var state = { user: null, features: {}, pkg: 1, unreadMessages: 0 }; // NUEVO: unreadMessages
 
   // ------------------------------------------------------------ utilidades
   function esc(v) {
@@ -50,6 +50,17 @@
     return '<span class="pill ' + cls + '">' + esc(status) + '</span>';
   }
 
+  // NUEVO: actualiza solo el badge flotante sin recargar la vista
+  function updateMessagesBadge() {
+    var link = document.querySelector('.tabs a[href="#/mensajes"]');
+    if (!link) return;
+    var old = link.querySelector('.badge-dot');
+    if (old) old.remove();
+    if (state.unreadMessages > 0) {
+      link.insertAdjacentHTML('beforeend', '<span class="badge-dot">' + state.unreadMessages + '</span>');
+    }
+  }
+
   // ------------------------------------------------------------ ingreso
   function showLogin(message) {
     app.innerHTML = '<form class="login" id="login-form"><h1>Panel del local</h1>' +
@@ -74,6 +85,7 @@
     }).then(function (sum) {
       state.features = sum.features;
       state.pkg = sum.package;
+      state.unreadMessages = sum.messages || 0; // NUEVO
       route();
     }).catch(function () { showLogin(); });
   }
@@ -83,7 +95,7 @@
     var f = state.features;
     var owner = state.user.role === 'owner';
     var items = [['resumen', 'Resumen']];
-    if (owner) items.push(['productos', 'Productos']); // solo el dueño cambia prendas, precios y fotos
+    if (owner) items.push(['productos', 'Productos']);
     if (f.stock) items.push(['stock', 'Stock']);
     if (f.localSales) items.push(['local', 'Vendí en el local']);
     if (f.orders) items.push(['pedidos', 'Pedidos']);
@@ -107,7 +119,14 @@
       '<a class="btn sm" href="/" target="_blank" rel="noopener">Ver tienda</a>' +
       '<button class="btn sm" type="button" id="logout">Salir</button></div>' +
       '<nav class="tabs" aria-label="Secciones">' + items.map(function (i) {
-        return '<a href="#/' + i[0] + '"' + (i[0] === id ? ' aria-current="page"' : '') + '>' + esc(i[1]) + '</a>';
+        // NUEVO: badge inline (el que ya tenías) + badge flotante
+        var badgeInline = (i[0] === 'mensajes' && state.unreadMessages > 0)
+          ? '<span class="badge">' + state.unreadMessages + '</span>'
+          : '';
+        var badgeDot = (i[0] === 'mensajes' && state.unreadMessages > 0)
+          ? '<span class="badge-dot">' + state.unreadMessages + '</span>'
+          : '';
+        return '<a href="#/' + i[0] + '"' + (i[0] === id ? ' aria-current="page"' : '') + '>' + esc(i[1]) + badgeInline + badgeDot + '</a>';
       }).join('') + '</nav></header><main class="content" id="view"><p class="muted">Cargando…</p></main>';
 
     document.getElementById('logout').addEventListener('click', function () {
@@ -124,6 +143,8 @@
   // ------------------------------------------------------------ resumen
   VIEWS.resumen = function (m) {
     return api('/api/admin/summary').then(function (d) {
+      state.unreadMessages = d.messages || 0; // NUEVO
+      updateMessagesBadge(); // NUEVO
       var cards = [['#/productos', d.products, 'prendas activas']];
       if (d.pendingOrders !== undefined) cards.push(['#/pedidos', d.pendingOrders, 'pedidos pendientes'], ['#/pedidos', d.toShip, 'pagados para enviar']);
       if (d.lowStock !== undefined) cards.push(['#/stock', d.lowStock, 'talles con 1 o 2 unidades'], ['#/stock', d.soldOut, 'talles agotados']);
@@ -178,7 +199,6 @@
       var colors = data ? data.colors : [{ id: '', name: '', hex: '#222222', sizes: [] }];
       var images = data ? data.images : [];
 
-      // Fotos de un color (o generales si cid está vacío) con su botón para subir más.
       var photoBox = function (cid, label) {
         var mine = images.filter(function (im) { return cid ? String(im.color_id) === String(cid) : !im.color_id; });
         return '<div class="photo-box" data-cid="' + esc(cid) + '"><div class="muted">' + label + '</div>' +
@@ -330,7 +350,7 @@
       };
       m.onchange = function (e) {
         if (!e.target.classList.contains('stk')) return;
-        if (e.target.value.trim() === '') { VIEWS.stock(m).catch(fail); return; } // campo vacío: se restaura el valor real
+        if (e.target.value.trim() === '') { VIEWS.stock(m).catch(fail); return; }
         adjust({ set: Number(e.target.value) }, Number(e.target.dataset.id));
       };
       m.oninput = function (e) {
@@ -543,6 +563,8 @@
   // ------------------------------------------------------------ mensajes
   VIEWS.mensajes = function (m) {
     return api('/api/admin/messages').then(function (d) {
+      state.unreadMessages = d.messages.filter(function (x) { return !x.handled; }).length; // NUEVO
+      updateMessagesBadge(); // NUEVO
       m.innerHTML = '<div class="bar-title"><h2>Mensajes</h2></div>' + (d.messages.length ? d.messages.map(function (x) {
         return '<article class="order"' + (x.handled ? ' style="opacity:.65"' : '') + '><div class="top"><strong>' + esc(x.name) + (x.type === 'arrepentimiento' ? ' <span class="pill bad">Arrepentimiento</span>' : '') + '</strong><span class="muted">' + esc(String(x.created_at).slice(0, 16)) + '</span></div>' +
           '<div class="muted">' + [x.email, x.phone, x.order_code ? 'Pedido ' + x.order_code : ''].filter(Boolean).map(esc).join(' · ') + '</div>' +
@@ -552,7 +574,8 @@
       m.onclick = function (e) {
         var b = e.target.closest('[data-act="handled"]');
         if (!b) return;
-        api('/api/admin/messages/' + b.dataset.id, { method: 'PATCH', body: { handled: b.dataset.v === '1' } }).then(function () { return VIEWS.mensajes(m); }).catch(fail);
+        api('/api/admin/messages/' + b.dataset.id, { method: 'PATCH', body: { handled: b.dataset.v === '1' } })
+          .then(function () { return VIEWS.mensajes(m); }).catch(fail); // NUEVO: VIEWS.mensajes ya actualiza el badge
       };
     });
   };

@@ -65,8 +65,8 @@ module.exports = {
   // y lo que se guarda en la tabla "settings" tiene prioridad sobre esto.
   defaultSettings: {
     store_name: 'Ellas También',
-    tagline: 'Tienda de ropa en Casilda',
-    description: 'Ropa y accesorios en Casilda, Santa Fe. Mirá el catálogo con talles y colores, elegí lo que te gusta y pedilo online o pasá a probártelo al local.',
+    tagline: 'Indumentaria femenina en Casilda',
+    description: 'Indumentaria femenina en Casilda, Santa Fe. Mirá el catálogo con talles y colores, elegí lo que te gusta y pedilo online o pasá a probártelo al local.',
     whatsapp: '5493464000000',
     phone_display: '',
     email: '',

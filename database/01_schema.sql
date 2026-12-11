@@ -136,6 +136,9 @@ CREATE TABLE IF NOT EXISTS orders (
   mp_payment_id   VARCHAR(40) NULL,
   notes           TEXT NULL,
   reserved_until  DATETIME NULL,                -- hasta cuándo se reserva el stock sin pago
+  receipt_path    VARCHAR(120) NULL,            -- comprobante de transferencia subido por el cliente
+  receipt_at      DATETIME NULL,
+  paid_at         DATETIME NULL,                -- cuándo se cobró (cuenta como venta ese día)
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_orders_code (code),

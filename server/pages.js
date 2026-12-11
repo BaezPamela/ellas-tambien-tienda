@@ -50,6 +50,7 @@ function storeLd(s) {
     url: cfg.siteUrl + '/',
     description: s.description,
     image: abs('/img/og-default.png'),
+    logo: abs('/img/logo.png'),
     telephone: hasWhatsapp(s) ? '+' + digits(s.whatsapp) : undefined,
     address: {
       '@type': 'PostalAddress',
@@ -111,8 +112,11 @@ function layout(s, o) {
     '<meta property="og:image" content="' + esc(image) + '">',
     '<meta property="og:locale" content="es_AR">',
     '<meta name="twitter:card" content="summary_large_image">',
-    '<meta name="theme-color" content="#B03A6B">',
-    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+    '<meta name="theme-color" content="#EBDBCC">',
+    '<link rel="icon" href="/favicon.ico" sizes="any">',
+    '<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">',
+    '<link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">',
@@ -130,7 +134,7 @@ function layout(s, o) {
     '<a class="skip" href="#contenido">Saltar al contenido</a>\n' +
     announce +
     '<header class="site-header"><div class="wrap bar">' +
-      '<a class="brand" href="/">' + esc(s.store_name) + '</a>' +
+      '<a class="brand" href="/"><img class="brand-logo" src="/img/logo.png" width="56" height="56" alt="">' + esc(s.store_name) + '</a>' +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menú</button>' +
       '<nav id="nav" class="nav" aria-label="Principal">' +
         '<a href="/tienda">Tienda</a>' +
@@ -141,7 +145,7 @@ function layout(s, o) {
     '</div></header>\n' +
     '<main id="contenido">\n' + o.body + '\n</main>\n' +
     '<footer class="site-footer"><div class="wrap foot-grid">' +
-      '<div><p class="foot-title">' + esc(s.store_name) + '</p><p>' + esc(s.tagline) + '</p>' +
+      '<div><img class="foot-logo" src="/img/logo.png" width="80" height="80" alt="" loading="lazy"><p class="foot-title">' + esc(s.store_name) + '</p><p>' + esc(s.tagline) + '</p>' +
         (social.length ? '<p class="foot-links">' + social.join(' · ') + '</p>' : '') + '</div>' +
       '<div><p class="foot-title">Local</p>' +
         (hasAddress(s) ? '<p>' + esc(s.address) + '<br>' + esc(s.city) + ', ' + esc(s.province) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
@@ -229,11 +233,12 @@ router.get('/', wrap(async function (req, res) {
 
   const body =
     '<section class="hero"><div class="wrap hero-inner">' +
-      '<p class="eyebrow">' + esc(s.store_name) + '</p>' +
+      '<div class="hero-text"><p class="eyebrow">' + esc(s.store_name) + '</p>' +
       '<h1>' + esc(s.tagline) + '</h1>' +
       '<p class="lead">' + esc(s.description) + '</p>' +
       '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a> ' +
-      '<a class="btn btn-ghost" href="' + esc(waHref(s,'Hola! Quiero hacer una consulta.')) + '" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>' +
+      '<a class="btn btn-ghost" href="' + esc(waHref(s,'Hola! Quiero hacer una consulta.')) + '" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p></div>' +
+      '<img class="hero-logo" src="/img/logo-grande.png" width="240" height="240" alt="Logo de ' + esc(s.store_name) + '">' +
     '</div></section>' +
     (cats.length ? '<section class="section"><div class="wrap"><h2>Categorías</h2><ul class="cat-grid">' +
       cats.map(function (c) { return '<li><a class="cat-tile" href="/tienda/' + esc(c.slug) + '"><span>' + esc(c.name) + '</span><small>' + c.n + ' prenda' + (c.n === 1 ? '' : 's') + '</small></a></li>'; }).join('') +
@@ -245,7 +250,7 @@ router.get('/', wrap(async function (req, res) {
       steps.map(function (st) { return '<li><strong>' + esc(st[0]) + '</strong><span>' + esc(st[1]) + '</span></li>'; }).join('') +
     '</ol></div></section>' +
     '<section class="section"><div class="wrap info-grid">' +
-      '<div class="prose"><h2>Ropa en ' + esc(s.city) + ', ' + esc(s.province) + '</h2>' +
+      '<div class="prose"><h2>Indumentaria femenina en ' + esc(s.city) + ', ' + esc(s.province) + '</h2>' +
         '<p>En ' + esc(s.store_name) + ' vas a encontrar ropa y accesorios para el día a día y para las ocasiones especiales, con atención personalizada en nuestro local de ' + esc(s.city) + '.</p>' +
         '<p>Podés mirar todo el catálogo desde tu casa, elegir tu talle y tu color, y retirar tu compra en el local' + (features.shipping ? ' o recibirla en cualquier punto del país' : '') + '.</p></div>' +
       '<div class="prose"><h2>Visitanos</h2>' +
@@ -279,7 +284,7 @@ router.get('/tienda/:cat?', wrap(async function (req, res, next) {
   );
   const products = await listProducts({ categoryId: category ? category.id : null });
 
-  const h1 = category ? category.name + ' en ' + s.city : 'Ropa en ' + s.city;
+  const h1 = category ? category.name + ' en ' + s.city : 'Indumentaria femenina';
   const intro = category
     ? 'Mirá todas las prendas de ' + category.name.toLowerCase() + ' de ' + s.store_name + '. Elegí tu talle y tu color y retirá en el local' + (features.shipping ? ' o pedí tu envío.' : '.')
     : 'Todo el catálogo de ' + s.store_name + ' en ' + s.city + ', ' + s.province + '. Filtrá por talle, color y precio, y comprá online.';
@@ -318,7 +323,7 @@ router.get('/tienda/:cat?', wrap(async function (req, res, next) {
     title: h1 + ' | ' + s.store_name,
     description: category
       ? 'Comprá ' + category.name.toLowerCase() + ' online en ' + s.store_name + ', ' + s.city + '. Elegí talle y color, retirá en el local o recibilo en tu casa.'
-      : 'Catálogo de ropa de ' + s.store_name + ' en ' + s.city + ', ' + s.province + '. Elegí talle y color y comprá online o retirá en el local.',
+      : 'Catálogo de indumentaria femenina de ' + s.store_name + ' en ' + s.city + ', ' + s.province + '. Elegí talle y color y comprá online o retirá en el local.',
     path: pagePath,
     image: products[0] && products[0].thumb,
     body: body,
@@ -554,7 +559,6 @@ router.get('/sitemap.xml', wrap(async function (req, res) {
   );
 }));
 
-router.get('/favicon.ico', function (req, res) { res.redirect(301, '/favicon.svg'); });
 
 // ------------------------------------------------------------------ 404 y error
 async function notFound(req, res) {

@@ -107,3 +107,27 @@ textarea { resize: vertical; }
 .color-card .color-row { margin-bottom: 10px; }
 .photo-box { margin-top: 10px; }
 .photo-box .photos { margin: 8px 0; }
+
+/* Badge flotante de mensajes sin atender */
+.tabs a {
+  position: relative !important;
+}
+.tabs .badge-dot {
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: #d33 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  text-align: center !important;
+  box-shadow: 0 0 0 2px #fff !important;
+  pointer-events: none !important;
+  z-index: 5 !important;
+  display: inline-block !important;
+}

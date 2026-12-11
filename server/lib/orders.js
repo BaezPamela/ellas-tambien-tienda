@@ -114,7 +114,7 @@ async function createOrder(input, settings) {
              VALUES (?, ?, ?, ?, NOW())
              ON DUPLICATE KEY UPDATE name = VALUES(name),
                email = COALESCE(VALUES(email), email),
-               accepts_marketing = VALUES(accepts_marketing),
+               accepts_marketing = IF(VALUES(accepts_marketing) = 1, 1, accepts_marketing),
                last_order_at = NOW(),
                id = LAST_INSERT_ID(id)`,
             [name, phone, email || null, accepts]
@@ -213,7 +213,7 @@ async function applyPayment(payment) {
     if (order.status === 'pendiente') {
       // La condición status = 'pendiente' evita pisar un pedido que se canceló justo en ese momento.
       const r = await query(
-        "UPDATE orders SET status = 'pagado', mp_payment_id = ?, reserved_until = NULL WHERE id = ? AND status = 'pendiente'",
+        "UPDATE orders SET status = 'pagado', paid_at = NOW(), mp_payment_id = ?, reserved_until = NULL WHERE id = ? AND status = 'pendiente'",
         [pid, order.id]
       );
       if (r.affectedRows > 0) return;

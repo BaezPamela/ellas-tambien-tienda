@@ -55,6 +55,23 @@ router.get('/summary', wrap(async function (req, res) {
     out.salesToday = Number((await one(
       'SELECT COALESCE(SUM(total), 0) AS n FROM local_sales WHERE voided = 0 AND DATE(created_at) = CURDATE()'
     )).n);
+    out.salesMonth = Number((await one(
+      "SELECT COALESCE(SUM(total), 0) AS n FROM local_sales WHERE voided = 0 AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+    )).n);
+  }
+  if (features.orders) {
+    // Venta online = pedido cobrado (pagado, enviado o entregado), contado el día que se cobró. Los cancelados no suman.
+    const paid = "status IN ('pagado','enviado','entregado')";
+    out.onlineToday = Number((await one(
+      'SELECT COALESCE(SUM(total), 0) AS n FROM orders WHERE ' + paid + ' AND DATE(paid_at) = CURDATE()'
+    )).n);
+    out.onlineMonth = Number((await one(
+      'SELECT COALESCE(SUM(total), 0) AS n FROM orders WHERE ' + paid + " AND paid_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')"
+    )).n);
+    // Pedidos todavía sin cobrar (retiran y pagan en el local, o transferencia sin acreditar): no son venta hasta cobrarlos.
+    const rec = await one("SELECT COUNT(*) AS c, COALESCE(SUM(total), 0) AS n FROM orders WHERE status = 'pendiente'");
+    out.receivableCount = Number(rec.c);
+    out.receivableTotal = Number(rec.n);
   }
   res.json(out);
 }));
@@ -415,7 +432,8 @@ router.patch('/orders/:id/status', requireFeature('orders'), wrap(async function
   }
   if (FLOW.indexOf(next) <= FLOW.indexOf(order.status)) throw httpError(400, 'No se puede volver a un estado anterior');
   if (next === 'enviado' && order.delivery_method !== 'envio') throw httpError(400, 'Este pedido es para retirar, no para enviar');
-  await query('UPDATE orders SET status = ?, reserved_until = NULL WHERE id = ?', [next, id]);
+  // Un pedido cuenta como venta desde que se cobra (paid_at), aunque se haya hecho días antes.
+  await query('UPDATE orders SET status = ?, reserved_until = NULL, paid_at = COALESCE(paid_at, NOW()) WHERE id = ?', [next, id]);
   res.json({ ok: true });
 }));
 
@@ -427,6 +445,43 @@ router.get('/customers', requireFeature('customers'), wrap(async function (req, 
     'FROM customers c ORDER BY c.last_order_at DESC LIMIT 300'
   );
   res.json({ customers: rows });
+}));
+
+// Cambia si una clienta recibe avisos (por ejemplo, cuando pide la baja).
+router.patch('/customers/:id', requireFeature('customers'), wrap(async function (req, res) {
+  const id = toInt(req.params.id);
+  const accepts = req.body && (req.body.accepts_marketing === true || req.body.accepts_marketing === 1 || req.body.accepts_marketing === '1') ? 1 : 0;
+  const r = await query('UPDATE customers SET accepts_marketing = ? WHERE id = ?', [accepts, id]);
+  if (!r.affectedRows) throw httpError(404, 'Clienta no encontrada');
+  res.json({ ok: true, accepts_marketing: accepts });
+}));
+
+// Carga a mano una clienta (por ejemplo, una que compra en el local y aceptó recibir novedades).
+router.post('/customers', requireFeature('customers'), wrap(async function (req, res) {
+  const b = req.body || {};
+  const name = str(b.name, 100);
+  const phone = require('../lib/util').digits(b.phone).slice(0, 30);
+  const email = str(b.email, 120);
+  const accepts = b.accepts_marketing ? 1 : 0;
+  if (name.length < 2) throw httpError(400, 'Escribí el nombre');
+  if (phone.length < 8) throw httpError(400, 'Escribí un teléfono válido (con código de área)');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError(400, 'El correo no es válido');
+  // Si ya existe con el teléfono escrito de otra forma (con 0, 15 o +54), se usa esa misma ficha.
+  const target = arWhatsapp(phone);
+  const all = await query('SELECT id, phone FROM customers');
+  const found = all.filter(function (c) { return arWhatsapp(c.phone) === target; })[0];
+  if (found) {
+    await query(
+      'UPDATE customers SET name = ?, email = COALESCE(?, email), accepts_marketing = IF(? = 1, 1, accepts_marketing) WHERE id = ?',
+      [name, email || null, accepts, found.id]
+    );
+    return res.json({ id: found.id, existed: true });
+  }
+  const ins = await query(
+    'INSERT INTO customers (name, phone, email, accepts_marketing) VALUES (?, ?, ?, ?)',
+    [name, phone, email || null, accepts]
+  );
+  res.status(201).json({ id: ins.insertId, existed: false });
 }));
 
 // Arma los mensajes de WhatsApp para los clientes que aceptaron avisos y ya compraron de esa categoría.
@@ -447,7 +502,9 @@ router.get('/notify/preview', requireFeature('notifications'), wrap(async functi
     'SELECT c.id, c.name, c.phone FROM customers c WHERE c.accepts_marketing = 1 AND EXISTS (' +
     'SELECT 1 FROM orders o JOIN order_items oi ON oi.order_id = o.id ' +
     'JOIN product_variants v ON v.id = oi.variant_id JOIN products p2 ON p2.id = v.product_id ' +
-    "WHERE o.customer_id = c.id AND o.status <> 'cancelado' AND p2.category_id = ?) ORDER BY c.name",
+    "WHERE o.customer_id = c.id AND o.status <> 'cancelado' AND p2.category_id = ?) " +
+    // Las clientas cargadas a mano (compran en el local, sin pedidos online) reciben todos los avisos.
+    'OR (c.accepts_marketing = 1 AND NOT EXISTS (SELECT 1 FROM orders o2 WHERE o2.customer_id = c.id)) ORDER BY c.name',
     [product.category_id]
   );
 

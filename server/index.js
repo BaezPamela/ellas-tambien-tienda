@@ -108,15 +108,18 @@ async function ensureAdmin() {
   console.log('Usuario del panel creado: ' + email);
 }
 
-// Bases creadas antes de existir la subida de comprobantes: se agregan las columnas solas.
+// Bases creadas antes de estas funciones (comprobantes, fecha de cobro): se agregan las columnas solas.
 async function ensureReceiptColumns() {
   const sqls = [
     'ALTER TABLE orders ADD COLUMN receipt_path VARCHAR(120) NULL',
-    'ALTER TABLE orders ADD COLUMN receipt_at DATETIME NULL'
+    'ALTER TABLE orders ADD COLUMN receipt_at DATETIME NULL',
+    'ALTER TABLE orders ADD COLUMN paid_at DATETIME NULL'
   ];
   for (const sql of sqls) {
     try { await query(sql); } catch (err) { if (err.code !== 'ER_DUP_FIELDNAME') throw err; }
   }
+  // Pedidos ya cobrados antes de existir paid_at: se toma la fecha del pedido.
+  await query("UPDATE orders SET paid_at = created_at WHERE paid_at IS NULL AND status IN ('pagado','enviado','entregado')");
 }
 
 async function start() {
