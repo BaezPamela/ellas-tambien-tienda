@@ -133,3 +133,29 @@ textarea { resize: vertical; }
 .tabs {
   overflow: visible;
 }
+/* --- Menú del panel responsive --- */
+@media (max-width: 768px) {
+  /* Hacemos que la barra superior se apile en columna */
+  .topbar-in {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  
+  /* Ajustamos el menú de pestañas para que haga scroll horizontal si no entra */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 5px;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch; /* Para que el scroll sea suave en iPhone */
+  }
+  
+  /* Achicamos un poquito las letras de las pestañas para que entren más */
+  .tabs a {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+}

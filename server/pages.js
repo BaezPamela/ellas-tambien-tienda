@@ -236,8 +236,7 @@ router.get('/', wrap(async function (req, res) {
       '<div class="hero-text"><p class="eyebrow">' + esc(s.store_name) + '</p>' +
       '<h1>' + esc(s.tagline) + '</h1>' +
       '<p class="lead">' + esc(s.description) + '</p>' +
-      '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a> ' +
-      '<a class="btn btn-ghost" href="' + esc(waHref(s,'Hola! Quiero hacer una consulta.')) + '" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p></div>' +
+      '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a></p></div>' +
       '<img class="hero-logo" src="/img/logo-grande.png" width="240" height="240" alt="Logo de ' + esc(s.store_name) + '">' +
     '</div></section>' +
     (cats.length ? '<section class="section"><div class="wrap"><h2>Categorías</h2><ul class="cat-grid">' +
