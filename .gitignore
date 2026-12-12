@@ -1,5 +1,5 @@
 node_modules/
 .env
-public/uploads/
+#public/uploads/
 *.log
 .DS_Store
