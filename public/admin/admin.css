@@ -130,16 +130,6 @@ textarea { resize: vertical; }
   pointer-events: none;
   z-index: 5;
 }
-.tabs {
-  overflow: visible;
-
-}
-@media (max-width: 768px) {
-  .tabs {
-    overflow-x: auto !important;
-    overflow-y: visible !important;
-  }
-}
 /* --- Menú del panel responsive --- */
 @media (max-width: 768px) {
   .topbar-in {
@@ -149,26 +139,32 @@ textarea { resize: vertical; }
     padding-bottom: 10px;
   }
   
-  /* Achicamos un poquito el título para que no ocupe 2 líneas */
   .topbar .title {
     font-size: 1rem;
   }
 
-  /* El menú de pestañas con scroll horizontal */
   .tabs {
     display: flex;
     flex-wrap: nowrap;
-    overflow-x: auto !important; /* Forzamos el scroll */
-    overflow-y: visible !important; /* Para que el badge no se corte */
+    overflow-x: auto;      /* Activa el scroll horizontal */
+    overflow-y: hidden;    /* Mantiene el badge contenido, sin cortar la pantalla */
     white-space: nowrap;
-    padding-bottom: 5px;
+    padding: 10px 16px;    /* Le damos un poco de aire arriba y abajo */
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
     -webkit-overflow-scrolling: touch; /* Scroll suave en iPhone */
   }
   
   .tabs a {
-    padding: 6px 12px;
+    padding: 6px 14px;
     font-size: 14px;
-    flex-shrink: 0; /* Evita que los botones se achiquen */
+    flex-shrink: 0;
+  }
+
+  /* Ajustamos un poco el badge para que no se vea gigante */
+  .tabs .badge-dot {
+    top: 0px;
+    right: -2px;
   }
 }
