@@ -487,85 +487,23 @@
         '<div class="meta"><div><strong>Cliente:</strong> ' + esc(o.customer_name) + '</div><div><strong>Pago:</strong> ' + esc(PAY[o.payment_method] || o.payment_method) + '</div><div><strong>Entrega:</strong> ' + (o.delivery_method === 'retiro' ? 'Retira en local' : 'Envío a domicilio') + '</div></div>' +
         '<table class="table"><thead><tr><th>Cant.</th><th>Descripción</th></tr></thead><tbody>' + itemsA4 + '</tbody></table>' +
         '<div class="totals">' + (o.shipping_cost ? 'Envío: ' + fmt(o.shipping_cost) + '<br>' : '') + 'TOTAL: ' + fmt(o.total) + '</div>' +
-        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') + '</div>' +
+        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') + '<br><br><button onclick="window.location.reload()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Volver al panel</button></div>' +
         '</body></html>';
     }
 
-    var win = window.open('', '_blank');
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(function() { win.print();
-    win.close();  
-     }, 500);
+       // En lugar de abrir una ventana nueva, reemplazamos el contenido de la página actual
+    document.open();
+    document.write(html);
+    document.close();
+
+    // Le damos un segundo para que cargue y lanzamos la impresión
+    setTimeout(function() { 
+      window.print(); 
+    }, 500);
   }
 
- 
-    // ------------------------------------------------------------ pedidos
-  VIEWS.pedidos = function (m) {
-    var filter = '';
-    var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
-    var currentOrders = []; // <-- IMPORTANTE: variable para que el botón imprimir encuentre el pedido
-
-    function actionsFor(o) {
-      var a = [];
-      if (o.status === 'pendiente') a.push(['pagado', 'Marcar pagado']);
-      if (o.status === 'pendiente' && o.delivery_method === 'retiro') a.push(['entregado', 'Cobrado y entregado']);
-      if (o.status === 'pagado' && o.delivery_method === 'envio') a.push(['enviado', 'Marcar enviado']);
-      if (o.status === 'pagado' || o.status === 'enviado') a.push(['entregado', 'Marcar entregado']);
-      return a;
-    }
-
-    function load() {
-      return api('/api/admin/orders' + (filter ? '?status=' + filter : '')).then(function (d) {
-        currentOrders = d.orders; // <-- IMPORTANTE: guardamos los pedidos acá
-        var opts = ['', 'pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'].map(function (s) {
-          return '<option value="' + s + '"' + (s === filter ? ' selected' : '') + '>' + (s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Todos') + '</option>';
-        }).join('');
-        m.innerHTML = '<div class="bar-title"><h2>Pedidos</h2><label class="field"><span>Estado</span><select id="o-filter">' + opts + '</select></label></div>' +
-          (d.orders.length ? d.orders.map(function (o) {
-            var canCancel = o.status === 'pendiente' || o.status === 'pagado' || o.status === 'enviado';
-            return '<article class="order"><div class="top"><strong>#' + esc(o.code) + ' · ' + esc(o.customer_name) + '</strong><span>' + statusPill(o.status) + ' <span class="muted">' + esc(String(o.created_at).slice(0, 16)) + '</span></span></div>' +
-              '<ul>' + o.items.map(function (i) { return '<li>' + i.quantity + ' × ' + esc(i.product_name) + ' <span class="muted">(' + esc(i.color_name) + ', talle ' + esc(i.size) + ')</span></li>'; }).join('') + '</ul>' +
-              '<div class="muted">' + (o.delivery_method === 'retiro' ? 'Retira en el local' : 'Envío a ' + esc([o.address, o.city, o.province, o.postal_code].filter(Boolean).join(', '))) +
-                ' · Pago: ' + esc(PAY[o.payment_method]) + ' · <strong style="color:var(--ink)">' + fmt(o.total) + '</strong>' + (o.shipping_cost ? ' (envío ' + fmt(o.shipping_cost) + ')' : '') + '</div>' +
-              (o.receipt_at ? '<div class="receipt-tag">Comprobante cargado el ' + esc(String(o.receipt_at).slice(0, 16).replace('T', ' ')) + ' · <a target="_blank" rel="noopener" href="/api/admin/orders/' + o.id + '/receipt">Ver comprobante</a></div>' : '') +
-              (o.notes ? '<div class="muted">Notas: ' + esc(o.notes).replace(/\n/g, '<br>') + '</div>' : '') +
-              
-              // BOTÓN NUEVO
-              '<div class="actions"><button class="btn sm" data-act="print" data-id="' + o.id + '">Imprimir ticket</button>' +
-              '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(o.whatsapp) + '">WhatsApp al cliente</a>' +
-              actionsFor(o).map(function (a) { return '<button class="btn sm pri" data-act="status" data-id="' + o.id + '" data-s="' + a[0] + '">' + a[1] + '</button>'; }).join('') +
-              (canCancel ? '<button class="btn sm danger" data-act="askcancel" data-id="' + o.id + '">Cancelar pedido</button>' : '') + '</div>' +
-              '<div class="confirm" id="cf-' + o.id + '" hidden>Se cancela el pedido y las prendas vuelven al stock. <button class="btn sm danger" data-act="status" data-id="' + o.id + '" data-s="cancelado">Sí, cancelar</button><button class="btn sm" data-act="nocancel" data-id="' + o.id + '">No</button></div></article>';
-          }).join('') : '<p class="muted">No hay pedidos' + (filter ? ' con ese estado' : ' todavía') + '.</p>');
-      });
-    }
-
-    m.onclick = function (e) {
-      var b = e.target.closest('[data-act]');
-      if (!b) return;
-
-      // ACÁ ATRAPAMOS EL CLIC DE IMPRIMIR (Usa currentOrders, no 'd')
-      if (b.dataset.act === 'print') {
-        var oid = Number(b.dataset.id);
-        var order = currentOrders.find(function (o) { return o.id === oid; });
-        if (order) printTicket(order);
-        return;
-      }
-
-      if (b.dataset.act === 'askcancel') document.getElementById('cf-' + b.dataset.id).hidden = false;
-      if (b.dataset.act === 'nocancel') document.getElementById('cf-' + b.dataset.id).hidden = true;
-      if (b.dataset.act === 'status') {
-        api('/api/admin/orders/' + b.dataset.id + '/status', { method: 'PATCH', body: { status: b.dataset.s } })
-          .then(function () { toast('Pedido actualizado'); return load(); }).catch(fail);
-      }
-    };
-    
-    m.onchange = function (e) { if (e.target.id === 'o-filter') { filter = e.target.value; load().catch(fail); } };
-    
-    return load();
-  };
+  // ------------------------------------------------------------ pedidos
+  
 
   // ------------------------------------------------------------ clientes y avisos
   VIEWS.clientes = function (m) {
