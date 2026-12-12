@@ -130,8 +130,9 @@ textarea { resize: vertical; }
   pointer-events: none;
   z-index: 5;
 }
-/* --- Menú del panel responsive --- */
+/* --- RESPONSIVE PARA CELULARES --- */
 @media (max-width: 768px) {
+  /* 1. Arreglamos la barra de arriba (para que el logo y botones no se salgan) */
   .topbar-in {
     flex-direction: column;
     align-items: flex-start;
@@ -141,30 +142,54 @@ textarea { resize: vertical; }
   
   .topbar .title {
     font-size: 1rem;
+    width: 100%;
   }
 
+  /* 2. El menú deslizable perfecto */
   .tabs {
     display: flex;
     flex-wrap: nowrap;
-    overflow-x: auto;      /* Activa el scroll horizontal */
-    overflow-y: hidden;    /* Mantiene el badge contenido, sin cortar la pantalla */
+    overflow-x: auto;
+    overflow-y: hidden;
     white-space: nowrap;
-    padding: 10px 16px;    /* Le damos un poco de aire arriba y abajo */
+    padding: 10px 16px;
     gap: 8px;
     width: 100%;
     box-sizing: border-box;
-    -webkit-overflow-scrolling: touch; /* Scroll suave en iPhone */
+    -webkit-overflow-scrolling: touch;
+    /* Opcional: oculta la barrita de scroll para que se vea más limpio */
+    scrollbar-width: none; 
   }
-  
+  .tabs::-webkit-scrollbar { display: none; } /* Para Chrome/Safari */
+
   .tabs a {
     padding: 6px 14px;
     font-size: 14px;
     flex-shrink: 0;
   }
 
-  /* Ajustamos un poco el badge para que no se vea gigante */
-  .tabs .badge-dot {
-    top: 0px;
-    right: -2px;
+  /* 3. EL ARREGLO REAL: Que las tablas no rompan la pantalla */
+  .content {
+    padding: 16px 10px;
+    overflow-x: hidden; /* Evita que la página entera se mueva a los costados */
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto; /* La tabla tiene su propio scroll horizontal */
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+  }
+
+  /* Achicamos un toque el texto de la tabla para que entre mejor */
+  .table th, .table td {
+    padding: 8px 8px;
+    font-size: 13px;
+  }
+
+  /* Evitamos que los títulos de las prendas se aplasten demasiado */
+  .table td strong {
+    display: block;
+    min-width: 120px;
   }
 }
