@@ -495,10 +495,12 @@
     win.document.write(html);
     win.document.close();
     win.focus();
-    setTimeout(function() { win.print(); }, 500);
+    setTimeout(function() { win.print();
+    win.close();  
+     }, 500);
   }
 
-  // ------------------------------------------------------------ pedidos
+ 
     // ------------------------------------------------------------ pedidos
   VIEWS.pedidos = function (m) {
     var filter = '';
