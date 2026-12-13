@@ -145,22 +145,21 @@ function layout(s, o) {
     '</div></header>\n' +
     '<main id="contenido">\n' + o.body + '\n</main>\n' +
     '<footer class="site-footer"><div class="wrap foot-grid">' +
-      '<div><img class="foot-logo" src="/img/logo.png" width="80" height="80" alt="" loading="lazy"><p class="foot-title">' + esc(s.store_name) + '</p><p>' + esc(s.tagline) + '</p>' +
-        (social.length ? '<p class="foot-links">' + social.join(' · ') + '</p>' : '') + '</div>' +
-      '<div><p class="foot-title">Local</p>' +
-        (hasAddress(s) ? '<p>' + esc(s.address) + '<br>' + esc(s.city) + ', ' + esc(s.province) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
-        '<p>' + lines(s.hours).map(esc).join('<br>') + '</p></div>' +
-      '<div><p class="foot-title">Ayuda</p><p class="foot-links">' +
-        '<a href="/envios-y-cambios">Envíos, pagos y cambios</a><br>' +
-        '<a href="/envios-y-cambios#arrepentimiento">Botón de arrepentimiento</a><br>' +
-        '<a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del Consumidor</a><br>' +
-        '<a href="/contacto">Contacto</a></p></div>' +
-    '</div>' +
-        '<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
-        '<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
-    '<p style="margin-top: 8px;">Diseño y desarrollo: <a href="https://wa.me/5493464693002" target="_blank" rel="noopener noreferrer" class="dev-link"><strong>IdeasDev</strong></a></p></div></footer>\n' +
-    '<script type="application/json" id="cfg">' + jsonScript(clientConfig(s)) + '</script>\n' +
-    scripts + '\n</body>\n</html>';
+  '<div><img class="foot-logo" src="/img/logo.png" width="80" height="80" alt="" loading="lazy"><p class="foot-title">' + esc(s.store_name) + '</p><p>' + esc(s.tagline) + '</p>' +
+    (social.length ? '<p class="foot-links">' + social.join(' · ') + '</p>' : '') + '</div>' +
+  '<div><p class="foot-title">Local</p>' +
+    (hasAddress(s) ? '<p>' + esc(s.address) + '<br>' + esc(s.city) + ', ' + esc(s.province) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
+    '<p>' + lines(s.hours).map(esc).join('<br>') + '</p></div>' +
+  '<div><p class="foot-title">Ayuda</p><p class="foot-links">' +
+    '<a href="/envios-y-cambios">Envíos, pagos y cambios</a><br>' +
+    '<a href="/envios-y-cambios#arrepentimiento">Botón de arrepentimiento</a><br>' +
+    '<a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del Consumidor</a><br>' +
+    '<a href="/contacto">Contacto</a></p></div>' +
+'</div>' +
+'<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
+'<p style="margin-top: 8px;">Diseño y desarrollo: <a href="https://wa.me/5493464693002" target="_blank" rel="noopener noreferrer" class="dev-link"><strong>IdeasDev</strong></a></p></div></footer>\n' +
+'<script type="application/json" id="cfg">' + jsonScript(clientConfig(s)) + '</script>\n' +
+scripts + '\n</body>\n</html>';
 }
 
 // ------------------------------------------------------------------ datos
