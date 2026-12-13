@@ -383,8 +383,7 @@ router.get('/producto/:slug', wrap(async function (req, res, next) {
           sizes.map(function (z) { return '<button type="button" class="size-btn" data-size="' + esc(z) + '">' + esc(z) + '</button>'; }).join('') +
         '</div></fieldset>' +
         '<p id="stock-note" class="stock-note" aria-live="polite"></p>' +
-        '<div class="pdp-actions"><button id="add-btn" class="btn btn-primary" type="button" disabled>Elegí color y talle</button>' +
-          '<a id="wa-inquiry" class="btn btn-ghost" href="' + esc(waHref(s,'Hola! Quiero consultar por ' + p.name + ': ' + abs(url))) + '" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>' +
+        '<div class="pdp-actions"><button id="add-btn" class="btn btn-primary" type="button" disabled>Elegí color y talle</button></div>' +
         '<script type="application/json" id="variants">' + jsonScript(data) + '</script>' +
       '</div>' +
     '</div>' +
