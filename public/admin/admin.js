@@ -433,7 +433,7 @@
     return load();
   };
 
-      // ------------------------------------------------------------ imprimir ticket
+     // ------------------------------------------------------------ imprimir ticket
   function printTicket(o) {
     var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
     var tipo = confirm('¿Cómo querés el ticket?\n\n[ACEPTAR] = Tirita (Térmico 80mm)\n[CANCELAR] = Hoja A4 (Formal)');
@@ -443,7 +443,7 @@
       '.line { border-bottom: 1px dashed #000; margin: 8px 0; }' +
       '.table { width: 100%; border-collapse: collapse; } .table td { padding: 4px 0; vertical-align: top; }' +
       '.right { text-align: right; } .bold { font-weight: bold; }' +
-      '.btn { display: block; width: 100%; padding: 12px; background: #000; color: #fff; border: none; font-size: 16px; margin-top: 20px; border-radius: 5px; cursor: pointer; text-decoration: none; }' +
+      '.btn { display: block; width: 100%; padding: 15px; background: #000; color: #fff; border: none; font-size: 16px; margin-top: 20px; border-radius: 5px; cursor: pointer; text-align: center; text-decoration: none; font-family: sans-serif; }' +
       '@media print { body { padding: 0; margin: 0; width: 80mm; } .btn { display: none; } }';
 
     var styleA4 = 'body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; color: #000; font-size: 14px; }' +
@@ -451,7 +451,7 @@
       '.meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; } .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }' +
       '.table th { text-align: left; border-bottom: 1px solid #000; padding-bottom: 5px; } .table td { padding: 8px 0; border-bottom: 1px dotted #ccc; vertical-align: top; }' +
       '.totals { text-align: right; margin-top: 10px; font-size: 16px; font-weight: bold; } .footer { margin-top: 30px; text-align: center; font-size: 12px; border-top: 1px dashed #000; padding-top: 10px; }' +
-      '.btn { display: block; margin: 20px auto; padding: 10px 20px; background: #000; color: #fff; border: none; font-size: 16px; border-radius: 5px; cursor: pointer; text-decoration: none; text-align: center; }' +
+      '.btn { display: block; margin: 20px auto; padding: 15px 20px; background: #000; color: #fff; border: none; font-size: 16px; border-radius: 5px; cursor: pointer; text-align: center; text-decoration: none; font-family: sans-serif; }' +
       '@media print { .btn { display: none; } }';
 
     var itemsTirita = o.items.map(function (i) {
@@ -463,6 +463,9 @@
     }).join('');
 
     var html = '';
+
+    // Función para cerrar ventana o volver al panel
+    var btnVolver = '<a href="javascript:void(0)" onclick="window.close(); setTimeout(function(){ window.location.href=\'/admin/\'; }, 200);" class="btn">Volver al panel</a>';
 
     if (tipo) {
       html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleTirita + '</style></head><body>' +
@@ -480,7 +483,7 @@
         '<div class="right bold" style="font-size:14px; margin-top:5px;">TOTAL: ' + fmt(o.total) + '</div>' +
         '<div class="line" style="margin-top:20px"></div>' +
         '<div class="center" style="font-size:10px">¡Gracias por tu compra!</div>' +
-        '<a href="/admin/" class="btn">Volver al panel</a>' +
+        btnVolver +
         '</body></html>';
     } else {
       html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleA4 + '</style></head><body>' +
@@ -489,18 +492,22 @@
         '<table class="table"><thead><tr><th>Cant.</th><th>Descripción</th></tr></thead><tbody>' + itemsA4 + '</tbody></table>' +
         '<div class="totals">' + (o.shipping_cost ? 'Envío: ' + fmt(o.shipping_cost) + '<br>' : '') + 'TOTAL: ' + fmt(o.total) + '</div>' +
         '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') +
-        '<a href="/admin/" class="btn">Volver al panel</a></div>' +
+        btnVolver + '</div>' +
         '</body></html>';
     }
 
-    document.open();
-    document.write(html);
-    document.close();
+    // ACÁ ESTÁ LA MAGIA: Abrimos una pestaña nueva
+    var win = window.open('', '_blank');
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
     
+    // Lanzamos la impresión después de que cargue
     setTimeout(function() { 
-      window.print(); 
+      win.print(); 
     }, 500);
-  }
+  }  
   // ------------------------------------------------------------ pedidos
   VIEWS.pedidos = function (m) {
     var filter = '';
