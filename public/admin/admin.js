@@ -116,10 +116,10 @@
 
        app.innerHTML = '<header class="topbar"><div class="topbar-in"><span class="title">Panel del local · ' + esc(PKG_NAME[state.pkg] || '') + '</span>' +
       '<span class="muted">' + esc(state.user.name) + '</span>' +
-      '<div class="topbar-btns">' +
-        '<a class="btn sm" href="/" target="_blank" rel="noopener">Ver tienda</a>' +
-        '<button class="btn sm" type="button" id="logout">Salir</button>' +
-      '</div>' +
+      '<span style="display: flex; gap: 8px; width: 100%; margin-top: 10px;">' +
+       '<a class="btn sm" href="/" target="_blank" rel="noopener" style="flex: 1;">Ver tienda</a>' +
+      '<button class="btn sm" type="button" id="logout" style="flex: 1;">Salir</button>' +
+      '</span>' +
       '</div>' +
       '<nav class="tabs" aria-label="Secciones">' + items.map(function (i) {
         var badgeDot = (i[0] === 'mensajes' && state.unreadMessages > 0)
@@ -131,7 +131,7 @@
     document.getElementById('logout').addEventListener('click', function () {
       api('/api/auth/logout', { method: 'POST' }).then(function () { showLogin(); });
     });
-    
+
     var m = document.getElementById('view');
     VIEWS[id](m).catch(function (err) { m.innerHTML = '<p class="err">' + esc(err.message) + '</p>'; });
   }
@@ -433,7 +433,7 @@
     return load();
   };
 
-  // ------------------------------------------------------------ imprimir ticket
+    // ------------------------------------------------------------ imprimir ticket
   function printTicket(o) {
     var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
     var tipo = confirm('¿Cómo querés el ticket?\n\n[ACEPTAR] = Tirita (Térmico 80mm)\n[CANCELAR] = Hoja A4 (Formal)');
@@ -496,9 +496,19 @@
     document.open();
     document.write(html);
     document.close();
-    setTimeout(function() { window.print(); }, 500);
+    
+    // Espera medio segundo y lanza la impresión
+    setTimeout(function() { 
+      window.print(); 
+      
+      // Este setTimeout se ejecuta DESPUÉS de que el usuario cierra la ventana de impresión.
+      // Si el navegador lo permite, recarga la página. Si no, el usuario ya tiene el botón visible.
+      setTimeout(function() {
+        window.location.reload();
+      }, 500);
+      
+    }, 500);
   }
-
   // ------------------------------------------------------------ pedidos
   VIEWS.pedidos = function (m) {
     var filter = '';
