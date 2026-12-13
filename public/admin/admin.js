@@ -200,7 +200,6 @@
       var colors = data ? data.colors : [{ id: '', name: '', hex: '#222222', sizes: [] }];
       var images = data ? data.images : [];
 
-      // Fotos de un color (o generales si cid está vacío) con su botón para subir más.
       var photoBox = function (cid, label) {
         var mine = images.filter(function (im) { return cid ? String(im.color_id) === String(cid) : !im.color_id; });
         return '<div class="photo-box" data-cid="' + esc(cid) + '"><div class="muted">' + label + '</div>' +
@@ -408,7 +407,6 @@
       m.innerHTML = '<div class="bar-title"><h2>Vendí en el local</h2></div><div class="two"><div class="panel" style="display:grid;gap:14px;align-content:start">' + form + '</div><div><h3>Últimas ventas</h3>' + list + '</div></div>';
     }
 
-    var cache = {};
     m.onclick = function (e) {
       var b = e.target.closest('[data-act]');
       if (!b) return;
@@ -429,15 +427,12 @@
       if (e.target.id === 'l-prod') { sel.pid = Number(e.target.value); sel.color = null; sel.size = null; sel.qty = 1; load().catch(fail); }
       if (e.target.id === 'l-qty') { sel.qty = Math.max(1, Number(e.target.value) || 1); load().catch(fail); }
     };
-    void cache;
     return load();
   };
-  
-    // ------------------------------------------------------------ imprimir ticket
+
+  // ------------------------------------------------------------ imprimir ticket
   function printTicket(o) {
     var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
-    
-    // Preguntamos qué tipo de ticket quiere
     var tipo = confirm('¿Cómo querés el ticket?\n\n[ACEPTAR] = Tirita (Térmico 80mm)\n[CANCELAR] = Hoja A4 (Formal)');
     
     var styleTirita = 'body { font-family: monospace; padding: 10px; max-width: 300px; margin: 0 auto; color: #000; font-size: 12px; }' +
@@ -445,13 +440,16 @@
       '.line { border-bottom: 1px dashed #000; margin: 8px 0; }' +
       '.table { width: 100%; border-collapse: collapse; } .table td { padding: 4px 0; vertical-align: top; }' +
       '.right { text-align: right; } .bold { font-weight: bold; }' +
-      '@media print { body { padding: 0; margin: 0; width: 80mm; } }';
+      '.btn { display: block; width: 100%; padding: 12px; background: #000; color: #fff; border: none; font-size: 16px; margin-top: 20px; border-radius: 5px; cursor: pointer; }' +
+      '@media print { body { padding: 0; margin: 0; width: 80mm; } .btn { display: none; } }';
 
     var styleA4 = 'body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; color: #000; font-size: 14px; }' +
       'h1 { text-align: center; font-size: 20px; margin-bottom: 5px; } .header { text-align: center; margin-bottom: 20px; border-bottom: 2px dashed #000; padding-bottom: 10px; }' +
       '.meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; } .table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }' +
       '.table th { text-align: left; border-bottom: 1px solid #000; padding-bottom: 5px; } .table td { padding: 8px 0; border-bottom: 1px dotted #ccc; vertical-align: top; }' +
-      '.totals { text-align: right; margin-top: 10px; font-size: 16px; font-weight: bold; } .footer { margin-top: 30px; text-align: center; font-size: 12px; border-top: 1px dashed #000; padding-top: 10px; }';
+      '.totals { text-align: right; margin-top: 10px; font-size: 16px; font-weight: bold; } .footer { margin-top: 30px; text-align: center; font-size: 12px; border-top: 1px dashed #000; padding-top: 10px; }' +
+      '.btn { display: block; margin: 20px auto; padding: 10px 20px; background: #000; color: #fff; border: none; font-size: 16px; border-radius: 5px; cursor: pointer; }' +
+      '@media print { .btn { display: none; } }';
 
     var itemsTirita = o.items.map(function (i) {
       return '<tr><td>' + i.quantity + 'x ' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td><td class="right">' + fmt(i.quantity * i.price) + '</td></tr>';
@@ -464,46 +462,98 @@
     var html = '';
 
     if (tipo) {
-      // DISEÑO TIRITA
       html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleTirita + '</style></head><body>' +
         '<div class="center"><h1>ELLAS TAMBIÉN</h1></div>' +
-        '<div class="center" style="font-size:10px">Ticket #' + esc(o.code) + '<br>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div>' +
+        '<div class="center" style="font-size:10px">Pedido: <strong>#' + esc(o.code) + '</strong><br>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div>' +
         '<div class="line"></div>' +
         '<div>Cliente: ' + esc(o.customer_name) + '</div>' +
         '<div>Pago: ' + esc(PAY[o.payment_method] || o.payment_method) + '</div>' +
         '<div>Entrega: ' + (o.delivery_method === 'retiro' ? 'Retira en local' : 'Envío') + '</div>' +
         '<div class="line"></div>' +
+        '<div class="bold" style="margin-bottom:5px">PREPARAR:</div>' +
         '<table class="table">' + itemsTirita + '</table>' +
         '<div class="line"></div>' +
         (o.shipping_cost ? '<div class="right">Envío: ' + fmt(o.shipping_cost) + '</div>' : '') +
         '<div class="right bold" style="font-size:14px; margin-top:5px;">TOTAL: ' + fmt(o.total) + '</div>' +
         '<div class="line" style="margin-top:20px"></div>' +
-        '<div class="center" style="font-size:10px">¡Gracias por tu compra!<br>ellas-tambien-tienda.com</div>' +
+        '<div class="center" style="font-size:10px">¡Gracias por tu compra!</div>' +
+        '<button class="btn" onclick="window.location.reload()">Volver al panel</button>' +
         '</body></html>';
     } else {
-      // DISEÑO A4
       html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleA4 + '</style></head><body>' +
-        '<div class="header"><h1>Ticket de Pedido</h1><div><strong>#' + esc(o.code) + '</strong></div><div>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div></div>' +
+        '<div class="header"><h1>Remito de Pedido</h1><div><strong>Pedido #' + esc(o.code) + '</strong></div><div>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div></div>' +
         '<div class="meta"><div><strong>Cliente:</strong> ' + esc(o.customer_name) + '</div><div><strong>Pago:</strong> ' + esc(PAY[o.payment_method] || o.payment_method) + '</div><div><strong>Entrega:</strong> ' + (o.delivery_method === 'retiro' ? 'Retira en local' : 'Envío a domicilio') + '</div></div>' +
         '<table class="table"><thead><tr><th>Cant.</th><th>Descripción</th></tr></thead><tbody>' + itemsA4 + '</tbody></table>' +
         '<div class="totals">' + (o.shipping_cost ? 'Envío: ' + fmt(o.shipping_cost) + '<br>' : '') + 'TOTAL: ' + fmt(o.total) + '</div>' +
-        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') + '<br><br><button onclick="window.location.reload()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Volver al panel</button></div>' +
+        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') +
+        '<button class="btn" onclick="window.location.reload()">Volver al panel</button></div>' +
         '</body></html>';
     }
 
-       // En lugar de abrir una ventana nueva, reemplazamos el contenido de la página actual
     document.open();
     document.write(html);
     document.close();
-
-    // Le damos un segundo para que cargue y lanzamos la impresión
-    setTimeout(function() { 
-      window.print(); 
-    }, 500);
+    setTimeout(function() { window.print(); }, 500);
   }
 
   // ------------------------------------------------------------ pedidos
-  
+  VIEWS.pedidos = function (m) {
+    var filter = '';
+    var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
+    var currentOrders = [];
+
+    function actionsFor(o) {
+      var a = [];
+      if (o.status === 'pendiente') a.push(['pagado', 'Marcar pagado']);
+      if (o.status === 'pendiente' && o.delivery_method === 'retiro') a.push(['entregado', 'Cobrado y entregado']);
+      if (o.status === 'pagado' && o.delivery_method === 'envio') a.push(['enviado', 'Marcar enviado']);
+      if (o.status === 'pagado' || o.status === 'enviado') a.push(['entregado', 'Marcar entregado']);
+      return a;
+    }
+
+    function load() {
+      return api('/api/admin/orders' + (filter ? '?status=' + filter : '')).then(function (d) {
+        currentOrders = d.orders;
+        var opts = ['', 'pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'].map(function (s) {
+          return '<option value="' + s + '"' + (s === filter ? ' selected' : '') + '>' + (s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Todos') + '</option>';
+        }).join('');
+        m.innerHTML = '<div class="bar-title"><h2>Pedidos</h2><label class="field"><span>Estado</span><select id="o-filter">' + opts + '</select></label></div>' +
+          (d.orders.length ? d.orders.map(function (o) {
+            var canCancel = o.status === 'pendiente' || o.status === 'pagado' || o.status === 'enviado';
+            return '<article class="order"><div class="top"><strong>#' + esc(o.code) + ' · ' + esc(o.customer_name) + '</strong><span>' + statusPill(o.status) + ' <span class="muted">' + esc(String(o.created_at).slice(0, 16)) + '</span></span></div>' +
+              '<ul>' + o.items.map(function (i) { return '<li>' + i.quantity + ' × ' + esc(i.product_name) + ' <span class="muted">(' + esc(i.color_name) + ', talle ' + esc(i.size) + ')</span></li>'; }).join('') + '</ul>' +
+              '<div class="muted">' + (o.delivery_method === 'retiro' ? 'Retira en el local' : 'Envío a ' + esc([o.address, o.city, o.province, o.postal_code].filter(Boolean).join(', '))) +
+                ' · Pago: ' + esc(PAY[o.payment_method]) + ' · <strong style="color:var(--ink)">' + fmt(o.total) + '</strong>' + (o.shipping_cost ? ' (envío ' + fmt(o.shipping_cost) + ')' : '') + '</div>' +
+              (o.receipt_at ? '<div class="receipt-tag">Comprobante cargado el ' + esc(String(o.receipt_at).slice(0, 16).replace('T', ' ')) + ' · <a target="_blank" rel="noopener" href="/api/admin/orders/' + o.id + '/receipt">Ver comprobante</a></div>' : '') +
+              (o.notes ? '<div class="muted">Notas: ' + esc(o.notes).replace(/\n/g, '<br>') + '</div>' : '') +
+              '<div class="actions"><button class="btn sm" data-act="print" data-id="' + o.id + '">Imprimir ticket</button>' +
+              '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(o.whatsapp) + '">WhatsApp al cliente</a>' +
+              actionsFor(o).map(function (a) { return '<button class="btn sm pri" data-act="status" data-id="' + o.id + '" data-s="' + a[0] + '">' + a[1] + '</button>'; }).join('') +
+              (canCancel ? '<button class="btn sm danger" data-act="askcancel" data-id="' + o.id + '">Cancelar pedido</button>' : '') + '</div>' +
+              '<div class="confirm" id="cf-' + o.id + '" hidden>Se cancela el pedido y las prendas vuelven al stock. <button class="btn sm danger" data-act="status" data-id="' + o.id + '" data-s="cancelado">Sí, cancelar</button><button class="btn sm" data-act="nocancel" data-id="' + o.id + '">No</button></div></article>';
+          }).join('') : '<p class="muted">No hay pedidos' + (filter ? ' con ese estado' : ' todavía') + '.</p>');
+      });
+    }
+
+    m.onclick = function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'print') {
+        var oid = Number(b.dataset.id);
+        var order = currentOrders.find(function (o) { return o.id === oid; });
+        if (order) printTicket(order);
+        return;
+      }
+      if (b.dataset.act === 'askcancel') document.getElementById('cf-' + b.dataset.id).hidden = false;
+      if (b.dataset.act === 'nocancel') document.getElementById('cf-' + b.dataset.id).hidden = true;
+      if (b.dataset.act === 'status') {
+        api('/api/admin/orders/' + b.dataset.id + '/status', { method: 'PATCH', body: { status: b.dataset.s } })
+          .then(function () { toast('Pedido actualizado'); return load(); }).catch(fail);
+      }
+    };
+    m.onchange = function (e) { if (e.target.id === 'o-filter') { filter = e.target.value; load().catch(fail); } };
+    return load();
+  };
 
   // ------------------------------------------------------------ clientes y avisos
   VIEWS.clientes = function (m) {

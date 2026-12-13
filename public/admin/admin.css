@@ -193,3 +193,11 @@ textarea { resize: vertical; }
     min-width: 120px;
   }
 }
+.tabs {
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  padding-top: 10px !important; /* Le da espacio arriba para que el badge no se corte */
+}
+.tabs a {
+  position: relative;
+}

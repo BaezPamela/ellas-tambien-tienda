@@ -156,7 +156,9 @@ function layout(s, o) {
         '<a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del Consumidor</a><br>' +
         '<a href="/contacto">Contacto</a></p></div>' +
     '</div>' +
-    '<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p></div></footer>\n' +
+        '<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
+        '<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
+    '<p style="margin-top: 8px;">Diseño y desarrollo: <a href="https://wa.me/5493464693002" target="_blank" rel="noopener noreferrer" class="dev-link"><strong>IdeasDev</strong></a></p></div></footer>\n' +
     '<script type="application/json" id="cfg">' + jsonScript(clientConfig(s)) + '</script>\n' +
     scripts + '\n</body>\n</html>';
 }

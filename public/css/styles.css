@@ -194,6 +194,15 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 .foot-title { font-weight: 600; color: #fff; margin-bottom: .5em; }
 .foot-links { line-height: 2; }
 .foot-legal { border-top: 1px solid rgba(255, 255, 255, .15); margin-top: 28px; padding-top: 16px; font-size: .88rem; color: #CDBFB4; }
+.foot-legal .dev-link {
+  color: #ffffff; /* Color blanco para que resalte */
+  text-decoration: none; /* Sin subrayado */
+  transition: opacity 0.2s;
+}
+.foot-legal .dev-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: var(--radius); z-index: 60; font-weight: 500; max-width: calc(100% - 32px); }
 
