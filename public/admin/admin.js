@@ -114,10 +114,13 @@
     var id = location.hash.replace(/^#\/?/, '') || 'resumen';
     if (!items.some(function (i) { return i[0] === id; })) id = 'resumen';
 
-    app.innerHTML = '<header class="topbar"><div class="topbar-in"><span class="title">Panel del local · ' + esc(PKG_NAME[state.pkg] || '') + '</span>' +
+       app.innerHTML = '<header class="topbar"><div class="topbar-in"><span class="title">Panel del local · ' + esc(PKG_NAME[state.pkg] || '') + '</span>' +
       '<span class="muted">' + esc(state.user.name) + '</span>' +
-      '<a class="btn sm" href="/" target="_blank" rel="noopener">Ver tienda</a>' +
-      '<button class="btn sm" type="button" id="logout">Salir</button></div>' +
+      '<div class="topbar-btns">' +
+        '<a class="btn sm" href="/" target="_blank" rel="noopener">Ver tienda</a>' +
+        '<button class="btn sm" type="button" id="logout">Salir</button>' +
+      '</div>' +
+      '</div>' +
       '<nav class="tabs" aria-label="Secciones">' + items.map(function (i) {
         var badgeDot = (i[0] === 'mensajes' && state.unreadMessages > 0)
           ? '<span class="badge-dot">' + state.unreadMessages + '</span>'
@@ -128,7 +131,7 @@
     document.getElementById('logout').addEventListener('click', function () {
       api('/api/auth/logout', { method: 'POST' }).then(function () { showLogin(); });
     });
-
+    
     var m = document.getElementById('view');
     VIEWS[id](m).catch(function (err) { m.innerHTML = '<p class="err">' + esc(err.message) + '</p>'; });
   }

@@ -201,3 +201,15 @@ textarea { resize: vertical; }
 .tabs a {
   position: relative;
 }
+/* --- Botones de la barra superior en celular --- */
+@media (max-width: 768px) {
+  .topbar-btns {
+    display: flex !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin-top: 5px;
+  }
+  .topbar-btns .btn {
+    flex: 1 !important; /* Hace que ambos botones midan exactamente lo mismo */
+  }
+}
