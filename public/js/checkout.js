@@ -37,17 +37,25 @@
       '<label class="field"><span>Código postal</span><input name="postal_code" autocomplete="postal-code" inputmode="numeric"></label>';
   }
 
-  function summaryHtml() {
+   function summaryHtml() {
     var shipLabel = state.method === 'retiro' ? 'Retiro en el local'
       : state.coordinate ? 'A coordinar con el local'
       : !state.province && features.shipping ? 'Elegí la provincia'
       : state.shipping === 0 ? 'Gratis' : S.fmt(state.shipping);
-    var total = subtotal + (state.method === 'envio' ? state.shipping : 0);
+
+    // Detectamos el método de pago seleccionado actualmente
+    var f = document.getElementById('co-form');
+    var paySelected = f ? ((f.querySelector('[name=payment_method]:checked') || {}).value || 'transferencia') : 'transferencia';
+    var hasDiscount = (paySelected === 'transferencia' || paySelected === 'efectivo');
+    var discount = hasDiscount ? Math.round(subtotal * 0.2) : 0;
+    var total = subtotal - discount + (state.method === 'envio' ? state.shipping : 0);
+
     return '<h2>Tu pedido</h2>' +
       items.map(function (i) {
         return '<div class="line"><span>' + i.qty + ' × ' + esc(i.name) + '<br><small class="muted">' + esc(i.color) + ', talle ' + esc(i.size) + '</small></span><span>' + S.fmt(i.price * i.qty) + '</span></div>';
       }).join('') +
       '<div class="line"><span>Subtotal</span><span>' + S.fmt(subtotal) + '</span></div>' +
+      (hasDiscount ? '<div class="line" style="color:#b03a6b; font-weight:600;"><span>Descuento Ef/Transferencia (20%)</span><span>-' + S.fmt(discount) + '</span></div>' : '') +
       '<div class="line"><span>Envío</span><span>' + shipLabel + '</span></div>' +
       '<div class="line total"><span>Total</span><span>' + S.fmt(total) + '</span></div>' +
       '<p class="err" id="co-error" role="alert"></p>' +
@@ -109,7 +117,7 @@
       .then(function () { document.getElementById('co-summary').innerHTML = summaryHtml(); });
   }
 
-  root.addEventListener('change', function (e) {
+   root.addEventListener('change', function (e) {
     var t = e.target;
     if (t.name === 'method') {
       var keep = readForm();
@@ -121,6 +129,9 @@
     } else if (t.id === 'co-province') {
       state.province = t.value;
       refreshShipping();
+    } else if (t.name === 'payment_method') {
+      // Actualizamos el resumen cuando cambia el método de pago
+      document.getElementById('co-summary').innerHTML = summaryHtml();
     }
   });
 
