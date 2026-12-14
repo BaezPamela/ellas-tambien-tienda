@@ -142,8 +142,11 @@ async function layout(s, o) {
   return '<!doctype html>\n<html lang="es-AR">\n<head>\n' + head + '\n</head>\n<body class="' + esc(o.bodyClass || '') + '">\n' +
     '<a class="skip" href="#contenido">Saltar al contenido</a>\n' +
     announce +
-    '<div class="promo-bar">' +
+        '<div class="promo-bar">' +
       '<div class="promo-track">' +
+        '<span>Envíos a todo el País</span>' +
+        '<span>🎄✨ Accedé a un 20% OFF efectivo &amp; transferencia</span>' +
+        '<span>¡Comprá en 3 cuotas sin interés! 💳</span>' +
         '<span>Envíos a todo el País</span>' +
         '<span>🎄✨ Accedé a un 20% OFF efectivo &amp; transferencia</span>' +
         '<span>¡Comprá en 3 cuotas sin interés! 💳</span>' +
