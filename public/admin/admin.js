@@ -711,11 +711,26 @@
     ['bank_alias', 'Alias'],
     ['legal_name', 'Razón social'],
     ['cuit', 'CUIT'],
-    ['hero_image', 'Link de la imagen de portada (vacío = logo normal)'],
     ['hero_title', 'Título de portada (ej.: Modo Navidad)'],
     ['hero_subtitle', 'Subtítulo de portada (ej.: ACTIVADO)']
   ];
-  
+    // Convierte una imagen a Base64 y la guarda
+  function subirPortada(input) {
+    var file = input.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { toast('La imagen es muy grande (máx 2MB)', true); return; }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var base64 = e.target.result;
+      api('/api/admin/settings', { method: 'PUT', body: { hero_image: base64 } })
+        .then(function () { 
+          toast('Portada actualizada'); 
+          return VIEWS.ajustes(document.getElementById('view')); 
+        })
+        .catch(fail);
+    };
+    reader.readAsDataURL(file);
+  }
 
   VIEWS.ajustes = function (m) {
     return Promise.all([api('/api/admin/settings'), api('/api/admin/categories')]).then(function (r) {
@@ -728,8 +743,14 @@
           ? '<label class="field wide"><span>' + esc(f[1]) + '</span><textarea id="' + id + '" rows="3">' + esc(s[f[0]]) + '</textarea></label>'
           : '<label class="field"><span>' + esc(f[1]) + '</span><input id="' + id + '" value="' + esc(s[f[0]]) + '"></label>';
       }).join('');
-      m.innerHTML = '<div class="bar-title"><h2>Ajustes del local</h2><button class="btn pri" data-act="save">Guardar ajustes</button></div>' +
+            m.innerHTML = '<div class="bar-title"><h2>Ajustes del local</h2><button class="btn pri" data-act="save">Guardar ajustes</button></div>' +
         '<p class="muted">Estos datos aparecen en la tienda, en el pie de página y en lo que ve Google. Los cambios pueden tardar hasta 30 segundos en verse.</p>' +
+        '<div class="panel"><h3>Foto de portada</h3>' +
+          '<p class="muted">Subí la imagen que querés que se vea en el inicio (Navidad, liquidación, etc.). Si no subís ninguna, se muestra el logo.</p>' +
+          (s.hero_image ? '<img src="' + esc(s.hero_image) + '" style="max-width:100%; max-height:220px; border-radius:10px; margin-bottom:12px; display:block;">' : '') +
+          '<input type="file" accept="image/*" id="hero-upload" style="display:none;">' +
+          '<button type="button" class="btn pri" data-act="uploadhero">Subir foto de portada</button>' +
+        '</div>' +
         '<div class="panel"><div class="form-grid">' + fields + '</div></div>' +
         '<div class="panel"><h3>Categorías de la tienda</h3>' +
           '<p class="muted">Aparecen en el menú de la tienda. Cambiar un nombre no rompe los links ni el posicionamiento en Google. El número define el orden.</p>' +
@@ -740,7 +761,26 @@
           }).join('') +
           '<div class="cat-row"><input id="c-new" placeholder="Nueva categoría (ej.: Calzado)" aria-label="Nueva categoría">' +
             '<button type="button" class="btn pri" data-act="catadd">Agregar</button></div></div>';
-      m.onclick = function (e) {
+            m.onclick = function (e) {
+        var up = e.target.closest('[data-act="uploadhero"]');
+        if (up) {
+          var input = document.getElementById('hero-upload');
+          input.onchange = function () {
+            var file = input.files[0];
+            if (!file) return;
+            if (file.size > 3 * 1024 * 1024) { toast('La imagen es muy grande (máx 3MB)', true); return; }
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              api('/api/admin/settings', { method: 'PUT', body: { hero_image: ev.target.result } })
+                .then(function () { toast('Portada actualizada'); return VIEWS.ajustes(m); })
+                .catch(fail);
+            };
+            reader.readAsDataURL(file);
+          };
+          input.click();
+          return;
+        }
+
         var add = e.target.closest('[data-act="catadd"]');
         var sv = e.target.closest('[data-act="catsave"]');
         if (add) {
