@@ -327,7 +327,7 @@ router.get('/tienda/:cat?', wrap(async function (req, res, next) {
   );
   const products = await listProducts({ categoryId: category ? category.id : null });
 
-  const h1 = category ? category.name + ' en ' + s.city : 'Indumentaria femenina';
+  const h1 = '';
   const intro = category
     ? 'Mirá todas las prendas de ' + category.name.toLowerCase() + ' de ' + s.store_name + '. Elegí tu talle y tu color y retirá en el local' + (features.shipping ? ' o pedí tu envío.' : '.')
     : 'Todo el catálogo de ' + s.store_name + ' en ' + s.city + ', ' + s.province + '. Filtrá por talle, color y precio, y comprá online.';
