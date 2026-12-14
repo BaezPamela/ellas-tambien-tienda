@@ -258,7 +258,7 @@ router.get('/', wrap(async function (req, res) {
           '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a></p></div>' +
           '<img class="hero-logo" src="/img/logo-grande.png" width="240" height="240" alt="Logo de ' + esc(s.store_name) + '">' +
         '</div></section>') +
-    (cats.length ? '<section class="section"><div class="wrap"><div class="section-head"><h2> << Categorías >> </h2></div><ul class="cat-grid cat-grid-banners">' +
+    (cats.length ? '<section class="section"><div class="wrap"><div class="section-head" ><h2> Categorías >> </h2></div><ul class="cat-grid cat-grid-banners">' +
   cats.map(function (c) {
     var bg = c.thumb ? ' style="background-image:url(\'' + esc(c.thumb) + '\')"' : '';
     return '<li><a class="cat-banner" href="/tienda/' + esc(c.slug) + '"' + bg + '>' +
