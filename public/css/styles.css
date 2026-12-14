@@ -254,6 +254,12 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
   width: 100%;
   height: auto;
   display: block;
-  max-height: 600px; /* Opcional: limita la altura en pantallas grandes */
-  object-fit: cover;
+}
+
+@media (min-width: 760px) {
+  .hero-banner-img {
+    max-height: 75vh;
+    object-fit: cover;
+    object-position: center;
+  }
 }
