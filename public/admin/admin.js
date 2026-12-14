@@ -710,7 +710,7 @@
     ['bank_cbu', 'CBU / CVU'],
     ['bank_alias', 'Alias'],
     ['legal_name', 'Razón social'],
-    ['cuit', 'CUIT']
+    ['cuit', 'CUIT'],
     ['hero_image', 'Link de la imagen de portada (vacío = logo normal)'],
     ['hero_title', 'Título de portada (ej.: Modo Navidad)'],
     ['hero_subtitle', 'Subtítulo de portada (ej.: ACTIVADO)']
