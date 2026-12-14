@@ -213,34 +213,29 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 .receipt-form input[type="file"] { max-width: 100%; }
 .receipt-ok { background: var(--brand-soft); border-radius: var(--radius); padding: 12px 14px; margin: 10px 0; }
 
-/* --- Carrusel de categorías para celular --- */
+/* --- Categorías en celular: grilla de 2 columnas (no carrusel) --- */
 @media (max-width: 600px) {
   .cat-grid {
-    display: flex !important; /* El !important asegura que gane sobre el grid de la compu */
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory;
-    gap: 12px;
-    padding-bottom: 10px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin-inline: -16px;
-    padding-inline: 16px;
-  }
-  
-  .cat-grid::-webkit-scrollbar { 
-    display: none; 
-  }
-  
-  .cat-grid li {
-    flex: 0 0 145px !important; /* Fuerza el ancho de las tarjetas */
-    scroll-snap-align: start;
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    overflow-x: visible !important;
+    gap: 12px !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    padding-bottom: 0 !important;
   }
 
-  .cat-tile {
-    height: 100%;
-    padding: 16px 12px;
-    justify-content: center;
-    text-align: center;
+  .cat-grid li {
+    flex: none !important;
+  }
+
+  .cat-banner {
+    height: 200px;
+    padding: 14px 8px;
+  }
+
+  .cat-banner-name {
+    font-size: 1.05rem;
   }
 }
 /* --- Banner de portada --- */
@@ -345,6 +340,11 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
   display: grid;
   grid-template-columns: repeat(2, 1fr); /* 2 columnas en celular */
   gap: 12px;
+}
+/* Centra el título de la sección de categorías */
+.section-head:has(+ .cat-grid-banners) {
+  justify-content: center;
+  text-align: center;
 }
 
 @media (min-width: 760px) {
