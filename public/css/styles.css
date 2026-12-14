@@ -431,3 +431,25 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
   padding-inline: 5px;
   line-height: 1;
 }
+/* --- Categorías dentro del menú hamburguesa (celular) --- */
+@media (max-width: 759px) {
+  .nav-cats {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    margin: 6px 0;
+    padding: 6px 0;
+  }
+  .nav-cats a {
+    padding: 10px 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .nav-cats a:hover {
+    color: var(--brand);
+  }
+}

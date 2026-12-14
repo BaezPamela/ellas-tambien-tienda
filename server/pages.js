@@ -79,7 +79,12 @@ function breadcrumbLd(items) {
 }
 
 // ------------------------------------------------------------------ plantilla común
-function layout(s, o) {
+async function layout(s, o) {
+  // Traemos las categorías activas para mostrarlas en el menú
+  const catsMenu = await query(
+    'SELECT c.name, c.slug FROM categories c WHERE EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id AND p.active = 1) ORDER BY c.sort_order, c.name'
+  );
+
   const canonical = abs(o.path || '/');
   const title = o.title;
   const desc = truncate(o.description || s.description, 160);
@@ -130,7 +135,11 @@ function layout(s, o) {
     return '<script src="' + src + '?v=' + ASSET_V + '" defer></script>';
   }).join('\n');
 
-   return '<!doctype html>\n<html lang="es-AR">\n<head>\n' + head + '\n</head>\n<body class="' + esc(o.bodyClass || '') + '">\n' +
+  const catsLinks = catsMenu.map(function (c) {
+    return '<a href="/tienda/' + esc(c.slug) + '">' + esc(c.name) + '</a>';
+  }).join('');
+
+  return '<!doctype html>\n<html lang="es-AR">\n<head>\n' + head + '\n</head>\n<body class="' + esc(o.bodyClass || '') + '">\n' +
     '<a class="skip" href="#contenido">Saltar al contenido</a>\n' +
     announce +
     '<div class="promo-bar">' +
@@ -148,35 +157,38 @@ function layout(s, o) {
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menú</button>' +
       '<nav id="nav" class="nav" aria-label="Principal">' +
         '<a href="/tienda">Tienda</a>' +
+        '<div class="nav-cats">' +
+          catsLinks +
+        '</div>' +
         '<a href="/envios-y-cambios">Envíos y cambios</a>' +
         '<a href="/contacto">Contacto</a>' +
       '</nav>' +
       '<a class="cart-link" href="/carrito" aria-label="Ver carrito">' +
-  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -4px;">' +
-    '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>' +
-    '<line x1="3" y1="6" x2="21" y2="6"></line>' +
-    '<path d="M16 10a4 4 0 0 1-8 0"></path>' +
-  '</svg>' +
-  '<span class="cart-count" data-cart-count>0</span>' +
-'</a>' +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -4px;">' +
+          '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>' +
+          '<line x1="3" y1="6" x2="21" y2="6"></line>' +
+          '<path d="M16 10a4 4 0 0 1-8 0"></path>' +
+        '</svg>' +
+        '<span class="cart-count" data-cart-count>0</span>' +
+      '</a>' +
     '</div></header>\n' +
     '<main id="contenido">\n' + o.body + '\n</main>\n' +
     '<footer class="site-footer"><div class="wrap foot-grid">' +
-  '<div><img class="foot-logo" src="/img/logo.png" width="80" height="80" alt="" loading="lazy"><p class="foot-title">' + esc(s.store_name) + '</p><p>' + esc(s.tagline) + '</p>' +
-    (social.length ? '<p class="foot-links">' + social.join(' · ') + '</p>' : '') + '</div>' +
-  '<div><p class="foot-title">Local</p>' +
-    (hasAddress(s) ? '<p>' + esc(s.address) + '<br>' + esc(s.city) + ', ' + esc(s.province) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
-    '<p>' + lines(s.hours).map(esc).join('<br>') + '</p></div>' +
-  '<div><p class="foot-title">Ayuda</p><p class="foot-links">' +
-    '<a href="/envios-y-cambios">Envíos, pagos y cambios</a><br>' +
-    '<a href="/envios-y-cambios#arrepentimiento">Botón de arrepentimiento</a><br>' +
-    '<a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del Consumidor</a><br>' +
-    '<a href="/contacto">Contacto</a></p></div>' +
-'</div>' +
-'<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
-'<p style="margin-top: 8px;">Diseño y desarrollo: <a href="https://wa.me/5493464693002" target="_blank" rel="noopener noreferrer" class="dev-link"><strong>IdeasDev</strong></a></p></div></footer>\n' +
-'<script type="application/json" id="cfg">' + jsonScript(clientConfig(s)) + '</script>\n' +
-scripts + '\n</body>\n</html>';
+      '<div><img class="foot-logo" src="/img/logo.png" width="80" height="80" alt="" loading="lazy"><p class="foot-title">' + esc(s.store_name) + '</p><p>' + esc(s.tagline) + '</p>' +
+        (social.length ? '<p class="foot-links">' + social.join(' · ') + '</p>' : '') + '</div>' +
+      '<div><p class="foot-title">Local</p>' +
+        (hasAddress(s) ? '<p>' + esc(s.address) + '<br>' + esc(s.city) + ', ' + esc(s.province) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
+        '<p>' + lines(s.hours).map(esc).join('<br>') + '</p></div>' +
+      '<div><p class="foot-title">Ayuda</p><p class="foot-links">' +
+        '<a href="/envios-y-cambios">Envíos, pagos y cambios</a><br>' +
+        '<a href="/envios-y-cambios#arrepentimiento">Botón de arrepentimiento</a><br>' +
+        '<a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa del Consumidor</a><br>' +
+        '<a href="/contacto">Contacto</a></p></div>' +
+    '</div>' +
+    '<div class="wrap foot-legal"><p>&copy; ' + new Date().getFullYear() + ' ' + esc(s.store_name) + (legal.length ? ' · ' + legal.join(' · ') : '') + '</p>' +
+    '<p style="margin-top: 8px;">Diseño y desarrollo: <a href="https://wa.me/5493464693002" target="_blank" rel="noopener noreferrer" class="dev-link"><strong>IdeasDev</strong></a></p></div></footer>\n' +
+    '<script type="application/json" id="cfg">' + jsonScript(clientConfig(s)) + '</script>\n' +
+    scripts + '\n</body>\n</html>';
 }
 
 // ------------------------------------------------------------------ datos
@@ -285,7 +297,7 @@ router.get('/', wrap(async function (req, res) {
         '<p><a class="btn btn-ghost" href="' + esc(mapsUrl(s)) + '" target="_blank" rel="noopener">Cómo llegar</a></p></div>' +
     '</div></section>';
 
-  res.send(layout(s, {
+  res.send(await layout(s, {
     title: s.store_name + ' | ' + s.tagline,
     description: s.description,
     path: '/',
@@ -345,7 +357,7 @@ router.get('/tienda/:cat?', wrap(async function (req, res, next) {
     });
   }
 
-  res.send(layout(s, {
+  res.send( await layout(s, {
     title: h1 + ' | ' + s.store_name,
     description: category
       ? 'Comprá ' + category.name.toLowerCase() + ' online en ' + s.store_name + ', ' + s.city + '. Elegí talle y color, retirá en el local o recibilo en tu casa.'
@@ -430,7 +442,7 @@ router.get('/producto/:slug', wrap(async function (req, res, next) {
   if (images.length) productLd.image = images.map(function (im) { return abs(im.path); });
   if (p.composition) productLd.material = p.composition;
 
-  res.send(layout(s, {
+  res.send( await layout(s, {
     title: truncate(p.name + ' | ' + p.category + ' en ' + s.city + ' - ' + s.store_name, 70),
     description: truncate((p.description ? p.description + ' ' : '') + 'Comprala online en ' + s.store_name + ', ' + s.city + '.', 160),
     path: url,
@@ -445,7 +457,7 @@ router.get('/producto/:slug', wrap(async function (req, res, next) {
 // ------------------------------------------------------------------ carrito, compra y pedido (no se indexan)
 router.get('/carrito', wrap(async function (req, res) {
   const s = await getSettings();
-  res.send(layout(s, {
+  res.send( awaitlayout(s, {
     title: 'Tu carrito | ' + s.store_name, path: '/carrito', robots: 'noindex,nofollow', scripts: ['/js/carrito.js'],
     body: '<div class="wrap section"><h1>Tu carrito</h1><div id="cart-root"><p class="muted">Cargando tu carrito…</p></div>' +
       '<noscript><p>Necesitás activar JavaScript para usar el carrito.</p></noscript></div>'
@@ -455,7 +467,7 @@ router.get('/carrito', wrap(async function (req, res) {
 router.get('/checkout', wrap(async function (req, res) {
   if (!features.orders) return res.redirect('/carrito');
   const s = await getSettings();
-  res.send(layout(s, {
+  res.send( await layout(s, {
     title: 'Finalizar compra | ' + s.store_name, path: '/checkout', robots: 'noindex,nofollow', scripts: ['/js/checkout.js'],
     body: '<div class="wrap section"><h1>Finalizar compra</h1><div id="checkout-root"><p class="muted">Cargando…</p></div></div>'
   }));
@@ -464,7 +476,7 @@ router.get('/checkout', wrap(async function (req, res) {
 router.get('/pedido/:code', wrap(async function (req, res) {
   if (!features.orders) return res.redirect('/');
   const s = await getSettings();
-  res.send(layout(s, {
+  res.send( awaitlayout(s, {
     title: 'Tu pedido | ' + s.store_name, path: '/pedido/' + req.params.code, robots: 'noindex,nofollow', scripts: ['/js/pedido.js'],
     body: '<div class="wrap section"><h1>Tu pedido</h1><div id="order-root" data-code="' + esc(req.params.code) + '"><p class="muted">Buscando tu pedido…</p></div></div>'
   }));
@@ -511,7 +523,7 @@ router.get('/envios-y-cambios', wrap(async function (req, res) {
         '<button class="btn btn-primary" type="submit">Pedir arrepentimiento</button><p class="form-msg" role="status"></p>' +
       '</form></section></div>';
 
-  res.send(layout(s, {
+  res.send( await layout(s, {
     title: 'Envíos, formas de pago y cambios | ' + s.store_name,
     description: 'Cómo retirar o recibir tu compra en ' + s.store_name + ', formas de pago, cambios y devoluciones.',
     path: '/envios-y-cambios', body: body, scripts: ['/js/forms.js'],
@@ -542,7 +554,7 @@ router.get('/contacto', wrap(async function (req, res) {
       '<button class="btn btn-primary" type="submit">Enviar consulta</button><p class="form-msg" role="status"></p></form>' +
     '</div></div>';
 
-  res.send(layout(s, {
+  res.send(await layout(s, {
     title: 'Contacto y cómo llegar | ' + s.store_name + ', ' + s.city,
     description: 'Dirección, horarios y contacto de ' + s.store_name + ' en ' + s.city + ', ' + s.province + '. Escribinos por WhatsApp.',
     path: '/contacto', body: body, scripts: ['/js/forms.js'],
