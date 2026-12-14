@@ -464,7 +464,7 @@ router.get('/producto/:slug', wrap(async function (req, res, next) {
 // ------------------------------------------------------------------ carrito, compra y pedido (no se indexan)
 router.get('/carrito', wrap(async function (req, res) {
   const s = await getSettings();
-  res.send( awaitlayout(s, {
+  res.send( await layout(s, {
     title: 'Tu carrito | ' + s.store_name, path: '/carrito', robots: 'noindex,nofollow', scripts: ['/js/carrito.js'],
     body: '<div class="wrap section"><h1>Tu carrito</h1><div id="cart-root"><p class="muted">Cargando tu carrito…</p></div>' +
       '<noscript><p>Necesitás activar JavaScript para usar el carrito.</p></noscript></div>'
@@ -483,7 +483,7 @@ router.get('/checkout', wrap(async function (req, res) {
 router.get('/pedido/:code', wrap(async function (req, res) {
   if (!features.orders) return res.redirect('/');
   const s = await getSettings();
-  res.send( awaitlayout(s, {
+  res.send( await layout(s, {
     title: 'Tu pedido | ' + s.store_name, path: '/pedido/' + req.params.code, robots: 'noindex,nofollow', scripts: ['/js/pedido.js'],
     body: '<div class="wrap section"><h1>Tu pedido</h1><div id="order-root" data-code="' + esc(req.params.code) + '"><p class="muted">Buscando tu pedido…</p></div></div>'
   }));
