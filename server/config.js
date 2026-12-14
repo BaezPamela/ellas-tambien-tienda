@@ -85,6 +85,9 @@ module.exports = {
     bank_cbu: '',
     bank_alias: '',
     legal_name: '',
-    cuit: ''
+    cuit: '',
+    hero_image: '',
+    hero_title: '',
+    hero_subtitle: ''
   }
 };

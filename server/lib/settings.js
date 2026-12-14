@@ -21,7 +21,9 @@ async function saveSettings(input) {
   const keys = Object.keys(cfg.defaultSettings);
   for (const k of keys) {
     if (!Object.prototype.hasOwnProperty.call(input, k)) continue;
-    const v = String(input[k] == null ? '' : input[k]).trim().slice(0, 2000);
+    // Permitimos más caracteres solo para la imagen de portada (Base64)
+    const max = k === 'hero_image' ? 5000000 : 2000;
+    const v = String(input[k] == null ? '' : input[k]).trim().slice(0, max);
     await query(
       'INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
       [k, v]
