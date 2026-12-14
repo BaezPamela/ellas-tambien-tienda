@@ -227,10 +227,13 @@ function paragraphs(text) {
 // ------------------------------------------------------------------ inicio
 router.get('/', wrap(async function (req, res) {
   const s = await getSettings();
-  const cats = await query(
-    'SELECT c.name, c.slug, COUNT(p.id) AS n FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.active = 1 ' +
-    'GROUP BY c.id, c.name, c.slug, c.sort_order HAVING n > 0 ORDER BY c.sort_order, c.name'
-  );
+ const cats = await query(
+  'SELECT c.name, c.slug, COUNT(p.id) AS n, ' +
+  '(SELECT pi.thumb_path FROM product_images pi JOIN products p2 ON p2.id = pi.product_id ' +
+  ' WHERE p2.category_id = c.id AND p2.active = 1 ORDER BY p2.featured DESC, p2.created_at DESC, pi.sort_order, pi.id LIMIT 1) AS thumb ' +
+  'FROM categories c LEFT JOIN products p ON p.category_id = c.id AND p.active = 1 ' +
+  'GROUP BY c.id, c.name, c.slug, c.sort_order HAVING n > 0 ORDER BY c.sort_order, c.name'
+);
   let products = await listProducts({ featured: true, limit: 8 });
   if (products.length < 4) products = await listProducts({ limit: 8 });
 
@@ -255,15 +258,16 @@ router.get('/', wrap(async function (req, res) {
           '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a></p></div>' +
           '<img class="hero-logo" src="/img/logo-grande.png" width="240" height="240" alt="Logo de ' + esc(s.store_name) + '">' +
         '</div></section>') +
-    (cats.length ? '<section class="section"><div class="wrap"><h2>Categorías</h2><ul class="cat-grid">' +
-      cats.map(function (c) { return '<li><a class="cat-tile" href="/tienda/' + esc(c.slug) + '"><span>' + esc(c.name) + '</span><small>' + c.n + ' prenda' + (c.n === 1 ? '' : 's') + '</small></a></li>'; }).join('') +
-      '</ul></div></section>' : '') +
-    '<section class="section"><div class="wrap"><div class="section-head"><h2>Novedades y destacados</h2><a href="/tienda">Ver todo</a></div>' +
-      (products.length ? '<div class="grid">' + products.map(card).join('') + '</div>' : '<p class="muted">Muy pronto vas a ver acá las prendas del local.</p>') +
-    '</div></section>' +
-    '<section class="section section-soft"><div class="wrap"><h2>Cómo comprar</h2><ol class="steps">' +
-      steps.map(function (st) { return '<li><strong>' + esc(st[0]) + '</strong><span>' + esc(st[1]) + '</span></li>'; }).join('') +
-    '</ol></div></section>' +
+    (cats.length ? '<section class="section"><div class="wrap"><div class="section-head"><h2>Categorías más vendidas</h2></div><ul class="cat-grid cat-grid-banners">' +
+  cats.map(function (c) {
+    var bg = c.thumb ? ' style="background-image:url(\'' + esc(c.thumb) + '\')"' : '';
+    return '<li><a class="cat-banner" href="/tienda/' + esc(c.slug) + '"' + bg + '>' +
+      '<span class="cat-banner-overlay"></span>' +
+      '<span class="cat-banner-name">' + esc(c.name) + '</span>' +
+      '<span class="cat-banner-btn">Ver ahora</span>' +
+    '</a></li>';
+  }).join('') +
+  '</ul></div></section>' : '') +
     '<section class="section"><div class="wrap info-grid">' +
       '<div class="prose"><h2>Indumentaria femenina en ' + esc(s.city) + ', ' + esc(s.province) + '</h2>' +
         '<p>En ' + esc(s.store_name) + ' vas a encontrar ropa y accesorios para el día a día y para las ocasiones especiales, con atención personalizada en nuestro local de ' + esc(s.city) + '.</p>' +
