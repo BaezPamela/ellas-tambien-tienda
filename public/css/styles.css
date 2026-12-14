@@ -301,7 +301,7 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 
 @media (max-width: 600px) {
   .hero-banner-btn {
-    bottom: 24px; /* Un poco más separado del borde */
+    bottom: 18px; /* Un poco más separado del borde */
     padding: 12px 26px;
     font-size: 0.85rem;
   }
