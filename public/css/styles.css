@@ -462,7 +462,7 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 /* --- Precios con descuento y cuotas --- */
 .price-cash {
   font-weight: 600;
-  color: #b03a6b; /* Un color que llame la atención (podés cambiarlo por var(--brand) o el que quieras) */
+  color: #a5245a; /* Un color que llame la atención (podés cambiarlo por var(--brand) o el que quieras) */
   font-size: 0.95rem;
   margin: 4px 0 2px;
 }

@@ -417,6 +417,8 @@ router.get('/producto/:slug', wrap(async function (req, res, next) {
       '</div>' +
       '<div class="pdp-info"><h1>' + esc(p.name) + '</h1>' +
         '<p class="price price-lg">' + money(p.price) + (off ? ' <s class="price-old">' + money(p.compare_price) + '</s> <span class="badge badge-off">-' + off + '%</span>' : '') + '</p>' +
+        '<p class="price-cash">' + money(Math.round(p.price * 0.8)) + ' con Ef/ Transferencia</p>' +
+        '<p class="price-installments">3 cuotas sin interés de ' + money(Math.round(p.price / 3)) + '</p>' +
         (p.description ? '<div class="prose">' + paragraphs(p.description) + '</div>' : '') +
         (p.composition ? '<p class="specs"><strong>Composición:</strong> ' + esc(p.composition) + '</p>' : '') +
         '<fieldset class="opt"><legend>Color: <span id="color-name">' + esc(colors[0] ? colors[0].name : '') + '</span></legend><div class="swatches">' +
