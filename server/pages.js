@@ -233,8 +233,11 @@ router.get('/', wrap(async function (req, res) {
        ['Enviá el pedido por WhatsApp', 'Te llega armado al local y coordinamos el pago y la entrega.']];
 
     const body =
-    (s.hero_image
-      ? '<section class="hero-banner-wrap"><img class="hero-banner-img" src="' + esc(s.hero_image) + '" alt="' + esc(s.hero_title || s.store_name) + '"></section>'
+        (s.hero_image
+      ? '<section class="hero-banner-wrap">' +
+          '<img class="hero-banner-img" src="' + esc(s.hero_image) + '" alt="' + esc(s.hero_title || s.store_name) + '">' +
+          '<a class="hero-banner-btn" href="/tienda">Ver la tienda</a>' +
+        '</section>'
       : '<section class="hero"><div class="wrap hero-inner">' +
           '<div class="hero-text"><p class="eyebrow">' + esc(s.store_name) + '</p>' +
           '<h1>' + esc(s.tagline) + '</h1>' +
