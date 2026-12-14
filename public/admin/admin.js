@@ -454,20 +454,23 @@
       '.btn { display: block; margin: 20px auto; padding: 15px 20px; background: #000; color: #fff; border: none; font-size: 16px; border-radius: 5px; cursor: pointer; text-align: center; text-decoration: none; font-family: sans-serif; }' +
       '@media print { .btn { display: none; } }';
 
-    var itemsTirita = o.items.map(function (i) {
-      return '<tr><td>' + i.quantity + 'x ' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td><td class="right">' + fmt(i.quantity * i.price) + '</td></tr>';
+       var itemsTirita = o.items.map(function (i) {
+      return '<tr><td>' + i.quantity + 'x ' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td><td class="right">' + fmt(i.quantity * i.unit_price) + '</td></tr>';
     }).join('');
 
-    var itemsA4 = o.items.map(function (i) {
-      return '<tr><td>' + i.quantity + '</td><td>' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td></tr>';
+       var itemsA4 = o.items.map(function (i) {
+      return '<tr>' +
+        '<td>' + i.quantity + '</td>' +
+        '<td>' + esc(i.product_name) + '<br><small>' + esc(i.color_name) + ', Talle ' + esc(i.size) + '</small></td>' +
+        '<td class="right">' + fmt(i.quantity * i.unit_price) + '</td>' +
+      '</tr>';
     }).join('');
-
     var html = '';
 
     // Función para cerrar ventana o volver al panel
     var btnVolver = '<a href="javascript:void(0)" onclick="window.close(); setTimeout(function(){ window.location.href=\'/admin/\'; }, 200);" class="btn">Volver al panel</a>';
 
-    if (tipo) {
+       if (tipo) {
       html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleTirita + '</style></head><body>' +
         '<div class="center"><h1>ELLAS TAMBIÉN</h1></div>' +
         '<div class="center" style="font-size:10px">Pedido: <strong>#' + esc(o.code) + '</strong><br>' + esc(String(o.created_at).slice(0, 16).replace('T', ' ')) + '</div>' +
@@ -483,7 +486,6 @@
         '<div class="right bold" style="font-size:14px; margin-top:5px;">TOTAL: ' + fmt(o.total) + '</div>' +
         '<div class="line" style="margin-top:20px"></div>' +
         '<div class="center" style="font-size:10px">¡Gracias por tu compra!</div>' +
-        btnVolver +
         '</body></html>';
     } else {
       html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ticket #' + esc(o.code) + '</title><style>' + styleA4 + '</style></head><body>' +
@@ -491,8 +493,7 @@
         '<div class="meta"><div><strong>Cliente:</strong> ' + esc(o.customer_name) + '</div><div><strong>Pago:</strong> ' + esc(PAY[o.payment_method] || o.payment_method) + '</div><div><strong>Entrega:</strong> ' + (o.delivery_method === 'retiro' ? 'Retira en local' : 'Envío a domicilio') + '</div></div>' +
         '<table class="table"><thead><tr><th>Cant.</th><th>Descripción</th></tr></thead><tbody>' + itemsA4 + '</tbody></table>' +
         '<div class="totals">' + (o.shipping_cost ? 'Envío: ' + fmt(o.shipping_cost) + '<br>' : '') + 'TOTAL: ' + fmt(o.total) + '</div>' +
-        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') +
-        btnVolver + '</div>' +
+        '<div class="footer">¡Gracias por tu compra!<br>Impreso el ' + new Date().toLocaleString('es-AR') + '</div>' +
         '</body></html>';
     }
 
@@ -507,7 +508,7 @@
     setTimeout(function() { 
       win.print(); 
     }, 500);
-  }  
+  }
   // ------------------------------------------------------------ pedidos
   VIEWS.pedidos = function (m) {
     var filter = '';
