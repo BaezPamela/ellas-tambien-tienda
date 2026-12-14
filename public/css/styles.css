@@ -459,3 +459,27 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
     display: none;
   }
 }
+/* --- Precios con descuento y cuotas --- */
+.price-cash {
+  font-weight: 600;
+  color: #b03a6b; /* Un color que llame la atención (podés cambiarlo por var(--brand) o el que quieras) */
+  font-size: 0.95rem;
+  margin: 4px 0 2px;
+}
+
+.price-installments {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* En la página de detalle, que se vean un poco más grandes */
+.pdp-info .price-cash {
+  font-size: 1.1rem;
+  margin-top: 8px;
+}
+
+.pdp-info .price-installments {
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}

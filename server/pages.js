@@ -235,13 +235,15 @@ function card(p) {
     ? '<span class="badge badge-off">-' + Math.round((1 - p.price / p.compare_price) * 100) + '%</span>' : '';
   const sold = p.available ? '' : '<span class="badge">Agotado</span>';
   const sizesAvail = p.sizes.filter(function (x) { return x.available; }).map(function (x) { return x.size; }).join(',');
-  return '<article class="card" data-price="' + p.price + '" data-name="' + esc(p.name.toLowerCase()) + '" data-sizes="' + esc(sizesAvail) +
+   return '<article class="card" data-price="' + p.price + '" data-name="' + esc(p.name.toLowerCase()) + '" data-sizes="' + esc(sizesAvail) +
     '" data-colors="' + esc(p.colors.map(function (c) { return c.name; }).join(',')) + '" data-order="' + p.id + '">' +
     '<a class="card-img" href="' + url + '"><img src="' + esc(img) + '" alt="' + esc(alt) + '" width="480" height="640" loading="lazy" decoding="async">' + off + sold + '</a>' +
     '<div class="card-body"><h3 class="card-title"><a href="' + url + '">' + esc(p.name) + '</a></h3>' +
-    '<p class="price">' + money(p.price) + (p.compare_price && p.compare_price > p.price ? ' <s class="price-old">' + money(p.compare_price) + '</s>' : '') + '</p></div></article>';
+    '<p class="price">' + money(p.price) + (p.compare_price && p.compare_price > p.price ? ' <s class="price-old">' + money(p.compare_price) + '</s>' : '') + '</p>' +
+    '<p class="price-cash">' + money(Math.round(p.price * 0.8)) + ' con Ef/ Transferencia</p>' +
+    '<p class="price-installments">3 cuotas sin interés de ' + money(Math.round(p.price / 3)) + '</p>' +
+    '</div></article>';
 }
-
 function paragraphs(text) {
   return lines(text).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('');
 }
