@@ -232,14 +232,16 @@ router.get('/', wrap(async function (req, res) {
        ['Armá tu pedido', 'Sumá todo al carrito y revisalo antes de enviar.'],
        ['Enviá el pedido por WhatsApp', 'Te llega armado al local y coordinamos el pago y la entrega.']];
 
-   const body =
-    '<section class="hero"><div class="wrap hero-inner">' +
-      '<div class="hero-text"><p class="eyebrow">' + esc(s.store_name) + '</p>' +
-      '<h1>' + esc(s.hero_title || s.tagline) + '</h1>' +
-      '<p class="lead">' + esc(s.hero_subtitle || s.description) + '</p>' +
-      '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a></p></div>' +
-      '<img class="hero-logo" src="' + esc(s.hero_image || '/img/logo-grande.png') + '" width="240" height="240" alt="Logo de ' + esc(s.store_name) + '">' +
-    '</div></section>' +
+    const body =
+    (s.hero_image
+      ? '<section class="hero-banner-wrap"><img class="hero-banner-img" src="' + esc(s.hero_image) + '" alt="' + esc(s.hero_title || s.store_name) + '"></section>'
+      : '<section class="hero"><div class="wrap hero-inner">' +
+          '<div class="hero-text"><p class="eyebrow">' + esc(s.store_name) + '</p>' +
+          '<h1>' + esc(s.tagline) + '</h1>' +
+          '<p class="lead">' + esc(s.description) + '</p>' +
+          '<p class="hero-actions"><a class="btn btn-primary" href="/tienda">Ver la tienda</a></p></div>' +
+          '<img class="hero-logo" src="/img/logo-grande.png" width="240" height="240" alt="Logo de ' + esc(s.store_name) + '">' +
+        '</div></section>') +
     (cats.length ? '<section class="section"><div class="wrap"><h2>Categorías</h2><ul class="cat-grid">' +
       cats.map(function (c) { return '<li><a class="cat-tile" href="/tienda/' + esc(c.slug) + '"><span>' + esc(c.name) + '</span><small>' + c.n + ' prenda' + (c.n === 1 ? '' : 's') + '</small></a></li>'; }).join('') +
       '</ul></div></section>' : '') +
