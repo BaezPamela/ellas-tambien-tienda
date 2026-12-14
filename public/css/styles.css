@@ -243,11 +243,15 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
     text-align: center;
   }
 }
-/* --- Banner de portada a todo el ancho --- */
+/* --- Banner de portada --- */
 .hero-banner-wrap {
+  position: relative;
   width: 100%;
+  max-width: 1200px; /* Limita el ancho en pantallas muy grandes */
+  margin: 0 auto;    /* Centra el banner */
   line-height: 0;
   background: #f0eae4;
+  overflow: hidden;
 }
 
 .hero-banner-img {
@@ -256,10 +260,49 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
   display: block;
 }
 
+/* En compu: limitamos la altura pero con un valor más generoso y centramos el recorte */
 @media (min-width: 760px) {
   .hero-banner-img {
-    max-height: 75vh;
+     max-height: 75vh;
     object-fit: cover;
     object-position: center;
+  }
+  }
+
+
+/* Botón superpuesto estilo "VER COLECCIÓN" */
+.hero-banner-btn {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.15); /* Fondo semitransparente para que se lea sobre cualquier foto */
+  color: #fff;
+  border: 2px solid #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 14px 32px;
+  border-radius: 50px; /* Forma de píldora */
+  backdrop-filter: blur(4px); /* Desenfoque suave del fondo */
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 4px 15px rgba(0,0,0,.2);
+  transition: all 0.25s ease;
+}
+
+.hero-banner-btn:hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .hero-banner-btn {
+    bottom: 24px; /* Un poco más separado del borde */
+    padding: 12px 26px;
+    font-size: 0.85rem;
   }
 }
