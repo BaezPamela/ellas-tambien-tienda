@@ -89,10 +89,16 @@
       ? '<a class="btn btn-primary btn-block" href="/checkout"' + (blocked || !okItems.length ? ' aria-disabled="true"' : '') + '>Finalizar compra</a>'
       : '';
 
+        // Informamos el descuento del 20% para efectivo/transferencia (se aplica en el checkout)
+    var descuento = Math.round(subtotal * 0.2);
+    var totalEstimado = subtotal - descuento;
+
     root.innerHTML = '<div class="cart-layout"><div>' + lines + '</div>' +
       '<aside class="summary"><h2>Resumen</h2>' +
       '<div class="line"><span>Subtotal</span><strong>' + S.fmt(subtotal) + '</strong></div>' +
-      '<p class="muted">' + (features.shipping ? 'El envío se calcula en el siguiente paso.' : 'La entrega se coordina con el local.') + '</p>' +
+      '<div class="line" style="color:#b03a6b; font-weight:600;"><span>20% OFF Efectivo/Transferencia</span><strong>-' + S.fmt(descuento) + '</strong></div>' +
+      '<div class="line" style="border-top:1px solid var(--line); margin-top:8px; padding-top:8px; font-size:1.1rem; font-weight:700;"><span>Total estimado</span><strong>' + S.fmt(totalEstimado) + '</strong></div>' +
+      '<p class="muted" style="margin-top:8px;">' + (features.shipping ? 'El envío se calcula en el siguiente paso. El descuento por pago en efectivo o transferencia se aplica al finalizar la compra.' : 'La entrega se coordina con el local. El descuento por pago en efectivo o transferencia se aplica al finalizar la compra.') + '</p>' +
       freeNote +
       (blocked ? '<p class="warn-text">Quitá las prendas agotadas para continuar.</p>' : '') +
       checkout + waBtn + '</aside></div>';
