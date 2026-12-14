@@ -85,14 +85,16 @@ async function createOrder(input, settings) {
     return { variantId: r.id, name: r.name, color: r.color, size: r.size, price: r.price, qty: it.qty };
   });
 
-  const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  const ship = await quoteShipping(method, province, subtotal, settings);
-  // Aplicar descuento del 20% para transferencia o efectivo
-  let total = subtotal + ship;
-   if (req.body.payment_method === 'transferencia' || req.body.payment_method === 'efectivo') {
-  total = Math.round(total * 0.8);
+   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
+   const ship = await quoteShipping(method, province, subtotal, settings);
+
+  // Descuento del 20% solo sobre los productos para transferencia o efectivo
+  let total = subtotal;
+  if (pm === 'transferencia' || pm === 'efectivo') {
+    total = Math.round(total * 0.8);
   }
-   total += ship; // El envío se suma sin descuento
+  total += ship.cost; // El envío se suma sin descuento
+
   const accepts = cfg.features.customers && input.accepts_marketing ? 1 : 0;
   const notes = str(input.notes, 500) || null;
  
