@@ -408,5 +408,5 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 
 /* Color del título de categorías (igual al banner de anuncios) */
 .section-head:has(+ .cat-grid-banners) h2 {
-  color: #cbb8a8;
+  color: #c5af9d;
 }
