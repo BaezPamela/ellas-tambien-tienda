@@ -453,3 +453,9 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
     color: var(--brand);
   }
 }
+/* En compu ocultamos las categorías del menú (ya están en las tarjetas) */
+@media (min-width: 760px) {
+  .nav-cats {
+    display: none;
+  }
+}
