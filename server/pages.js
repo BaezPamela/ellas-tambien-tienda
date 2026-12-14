@@ -130,9 +130,19 @@ function layout(s, o) {
     return '<script src="' + src + '?v=' + ASSET_V + '" defer></script>';
   }).join('\n');
 
-  return '<!doctype html>\n<html lang="es-AR">\n<head>\n' + head + '\n</head>\n<body class="' + esc(o.bodyClass || '') + '">\n' +
+   return '<!doctype html>\n<html lang="es-AR">\n<head>\n' + head + '\n</head>\n<body class="' + esc(o.bodyClass || '') + '">\n' +
     '<a class="skip" href="#contenido">Saltar al contenido</a>\n' +
     announce +
+    '<div class="promo-bar">' +
+      '<div class="promo-track">' +
+        '<span>Envíos a todo el País</span>' +
+        '<span>🎄✨ Accedé a un 20% OFF efectivo &amp; transferencia</span>' +
+        '<span>¡Comprá en 3 cuotas sin interés! 💳</span>' +
+        '<span>Envíos a todo el País</span>' +
+        '<span>🎄✨ Accedé a un 20% OFF efectivo &amp; transferencia</span>' +
+        '<span>¡Comprá en 3 cuotas sin interés! 💳</span>' +
+      '</div>' +
+    '</div>' +
     '<header class="site-header"><div class="wrap bar">' +
       '<a class="brand" href="/"><img class="brand-logo" src="/img/logo.png" width="56" height="56" alt="">' + esc(s.store_name) + '</a>' +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menú</button>' +

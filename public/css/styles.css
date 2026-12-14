@@ -306,3 +306,37 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
     font-size: 0.85rem;
   }
 }
+/* --- Barra de promociones superior --- */
+.promo-bar {
+  background-color: #cbb8a8; /* Cambiá este color si querés otro fondo */
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 8px 0;
+  width: 100%;
+  position: relative;
+}
+
+.promo-track {
+  display: inline-block;
+  white-space: nowrap;
+  animation: promoScroll 25s linear infinite;
+}
+
+.promo-track span {
+  display: inline-block;
+  padding-right: 48px; /* Espacio entre mensajes */
+}
+
+@keyframes promoScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Pausa al pasar el mouse (opcional) */
+.promo-bar:hover .promo-track {
+  animation-play-state: paused;
+}
