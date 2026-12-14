@@ -151,7 +151,14 @@ function layout(s, o) {
         '<a href="/envios-y-cambios">Envíos y cambios</a>' +
         '<a href="/contacto">Contacto</a>' +
       '</nav>' +
-      '<a class="cart-link" href="/carrito" aria-label="Ver carrito">Carrito <span class="cart-count" data-cart-count>0</span></a>' +
+      '<a class="cart-link" href="/carrito" aria-label="Ver carrito">' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -4px;">' +
+    '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>' +
+    '<line x1="3" y1="6" x2="21" y2="6"></line>' +
+    '<path d="M16 10a4 4 0 0 1-8 0"></path>' +
+  '</svg>' +
+  '<span class="cart-count" data-cart-count>0</span>' +
+'</a>' +
     '</div></header>\n' +
     '<main id="contenido">\n' + o.body + '\n</main>\n' +
     '<footer class="site-footer"><div class="wrap foot-grid">' +
