@@ -87,10 +87,15 @@ async function createOrder(input, settings) {
 
   const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
   const ship = await quoteShipping(method, province, subtotal, settings);
-  const total = subtotal + ship.cost;
+  // Aplicar descuento del 20% para transferencia o efectivo
+  let total = subtotal + ship;
+   if (req.body.payment_method === 'transferencia' || req.body.payment_method === 'efectivo') {
+  total = Math.round(total * 0.8);
+  }
+   total += ship; // El envío se suma sin descuento
   const accepts = cfg.features.customers && input.accepts_marketing ? 1 : 0;
   const notes = str(input.notes, 500) || null;
-
+ 
   let result = null;
   for (let attempt = 0; attempt < 4 && !result; attempt++) {
     const code = genCode();
