@@ -289,8 +289,9 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 .hero-banner-wrap {
   position: relative;
   width: 100%;
-  max-width: 1200px; /* Limita el ancho en pantallas muy grandes */
-  margin: 0 auto;    /* Centra el banner */
+  max-width: none; 
+  margin-left: calc(50% - 50vw); /* Centra y compensa el margen del body si lo hay */
+  margin-right: calc(50% - 50vw);
   line-height: 0;
   background: #f0eae4;
   overflow: hidden;
