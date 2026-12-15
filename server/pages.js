@@ -300,8 +300,7 @@ router.get('/', wrap(async function (req, res) {
         '<p class="info-label">Visitanos</p>' +
         (hasAddress(s) ? '<p>' + esc(s.address) + ', ' + esc(s.city) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
         '<p>' + lines(s.hours).map(esc).join('<br>') + '</p>' +
-        '<p><a class="info-link" href="' + esc(mapsUrl(s)) + '" target="_blank" rel="noopener">Cómo llegar →</a></p></div>' +
-    '</div></section>';
+        '<p><a class="btn btn-ghost" href="' + esc(mapsUrl(s)) + '" target="_blank" rel="noopener">Cómo llegar</a></p></div>' +  '</div></section>';
 
   res.send(await layout(s, {
     title: s.store_name + ' | ' + s.tagline,

@@ -594,3 +594,17 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
   color: var(--brand);
   border-color: var(--brand);
 }
+/* Botón "Cómo llegar" en la sección info */
+.section-info .btn-ghost {
+  margin-top: 8px;
+  border-color: var(--line);
+  color: var(--ink);
+  font-size: 0.9rem;
+  padding: 10px 20px;
+}
+
+.section-info .btn-ghost:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: transparent;
+}
