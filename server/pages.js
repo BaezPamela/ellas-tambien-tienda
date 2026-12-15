@@ -292,14 +292,15 @@ router.get('/', wrap(async function (req, res) {
     '</a></li>';
   }).join('') +
   '</ul></div></section>' : '') +
-    '<section class="section"><div class="wrap info-grid">' +
-      '<div class="prose"><h2>Indumentaria femenina en ' + esc(s.city) + ', ' + esc(s.province) + '</h2>' +
-        '<p>En ' + esc(s.store_name) + ' vas a encontrar ropa y accesorios para el día a día y para las ocasiones especiales, con atención personalizada en nuestro local de ' + esc(s.city) + '.</p>' +
+       '<section class="section section-info"><div class="wrap info-grid">' +
+      '<div class="prose">' +
+        '<p class="info-lead">En ' + esc(s.store_name) + ' vas a encontrar ropa y accesorios para el día a día y para las ocasiones especiales, con atención personalizada en nuestro local.</p>' +
         '<p>Podés mirar todo el catálogo desde tu casa, elegir tu talle y tu color, y retirar tu compra en el local' + (features.shipping ? ' o recibirla en cualquier punto del país' : '') + '.</p></div>' +
-      '<div class="prose"><h2>Visitanos</h2>' +
+      '<div class="prose">' +
+        '<p class="info-label">Visitanos</p>' +
         (hasAddress(s) ? '<p>' + esc(s.address) + ', ' + esc(s.city) + '</p>' : '<p>' + esc(s.city) + ', ' + esc(s.province) + '</p>') +
         '<p>' + lines(s.hours).map(esc).join('<br>') + '</p>' +
-        '<p><a class="btn btn-ghost" href="' + esc(mapsUrl(s)) + '" target="_blank" rel="noopener">Cómo llegar</a></p></div>' +
+        '<p><a class="info-link" href="' + esc(mapsUrl(s)) + '" target="_blank" rel="noopener">Cómo llegar →</a></p></div>' +
     '</div></section>';
 
   res.send(await layout(s, {

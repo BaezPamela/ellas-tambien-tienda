@@ -544,3 +544,53 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
 .cat-banner[href="/tienda/sale"] .cat-banner-name {
   color: #fff !important; /* Mantenemos el nombre en blanco sobre la foto */
 }
+/* --- Sección de información (minimalista) --- */
+.section-info {
+  background: var(--bg-soft);
+  padding-block: 56px;
+}
+
+.section-info .info-grid {
+  gap: 48px;
+  align-items: start;
+}
+
+.section-info .prose p {
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+.section-info .info-lead {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.section-info .info-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  color: var(--brand);
+  margin-bottom: 12px;
+}
+
+.section-info .info-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.section-info .info-link:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
