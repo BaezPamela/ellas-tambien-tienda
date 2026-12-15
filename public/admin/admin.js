@@ -3,7 +3,7 @@
   'use strict';
 
   var app = document.getElementById('app');
-  var state = { user: null, features: {}, pkg: 1, unreadMessages: 0 };
+  var state = { user: null, features: {}, pkg: 1, unreadMessages: 0, pendingOrders: 0 };
 
   // ------------------------------------------------------------ utilidades
   function esc(v) {
@@ -50,14 +50,14 @@
     return '<span class="pill ' + cls + '">' + esc(status) + '</span>';
   }
 
-  // Actualiza solo el badge flotante sin recargar la vista
-  function updateMessagesBadge() {
-    var link = document.querySelector('.tabs a[href="#/mensajes"]');
+  // NUEVO: Actualiza el punto pulsante de pedidos pendientes
+  function updateOrdersBadge() {
+    var link = document.querySelector('.tabs a[href="#/pedidos"]');
     if (!link) return;
-    var old = link.querySelector('.badge-dot');
+    var old = link.querySelector('.badge-pulse');
     if (old) old.remove();
-    if (state.unreadMessages > 0) {
-      link.insertAdjacentHTML('beforeend', '<span class="badge-dot">' + state.unreadMessages + '</span>');
+    if (state.pendingOrders > 0) {
+      link.insertAdjacentHTML('beforeend', '<span class="badge-pulse"></span>');
     }
   }
 
@@ -78,7 +78,7 @@
     });
   }
 
-  function boot() {
+   function boot() {
     return api('/api/auth/me').then(function (me) {
       state.user = me.user;
       return api('/api/admin/summary');
@@ -86,6 +86,7 @@
       state.features = sum.features;
       state.pkg = sum.package;
       state.unreadMessages = sum.messages || 0;
+      state.pendingOrders = sum.pendingOrders || 0; 
       route();
     }).catch(function () { showLogin(); });
   }
@@ -125,7 +126,10 @@
         var badgeDot = (i[0] === 'mensajes' && state.unreadMessages > 0)
           ? '<span class="badge-dot">' + state.unreadMessages + '</span>'
           : '';
-        return '<a href="#/' + i[0] + '"' + (i[0] === id ? ' aria-current="page"' : '') + '>' + esc(i[1]) + badgeDot + '</a>';
+        var badgePulse = (i[0] === 'pedidos' && state.pendingOrders > 0)
+    ? '<span class="badge-pulse"></span>'
+    : '';
+        return '<a href="#/' + i[0] + '"' + (i[0] === id ? ' aria-current="page"' : '') + '>' + esc(i[1]) + badgeDot + badgePulse + '</a>';
       }).join('') + '</nav></header><main class="content" id="view"><p class="muted">Cargando…</p></main>';
 
     document.getElementById('logout').addEventListener('click', function () {
@@ -514,6 +518,7 @@
     var filter = '';
     var PAY = { transferencia: 'Transferencia', mercadopago: 'Mercado Pago', efectivo: 'Efectivo' };
     var currentOrders = [];
+    
 
     function actionsFor(o) {
       var a = [];
@@ -527,6 +532,8 @@
     function load() {
       return api('/api/admin/orders' + (filter ? '?status=' + filter : '')).then(function (d) {
         currentOrders = d.orders;
+           state.pendingOrders = d.orders.filter(function (o) { return o.status === 'pendiente'; }).length; // NUEVO
+        updateOrdersBadge(); // Nuevo
         var opts = ['', 'pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'].map(function (s) {
           return '<option value="' + s + '"' + (s === filter ? ' selected' : '') + '>' + (s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Todos') + '</option>';
         }).join('');

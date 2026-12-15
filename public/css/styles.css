@@ -530,3 +530,16 @@ fieldset.group legend { padding: 0 8px; font-weight: 600; font-size: 1.05rem; }
   font-size: 0.95rem;
   margin-bottom: 12px;
 }
+/* --- Categoría "Sale" en rojo --- */
+.nav a[href="/tienda/sale"],
+.pills a[href="/tienda/sale"],
+.cat-banner[href="/tienda/sale"],
+.cat-tile[href="/tienda/sale"] {
+  color: #c0392b !important; /* Rojo */
+  font-weight: 700 !important;
+}
+
+/* En la tarjeta con foto de fondo, aseguramos que se lea bien el rojo */
+.cat-banner[href="/tienda/sale"] .cat-banner-name {
+  color: #fff !important; /* Mantenemos el nombre en blanco sobre la foto */
+}
