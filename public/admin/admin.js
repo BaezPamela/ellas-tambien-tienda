@@ -60,6 +60,16 @@
       link.insertAdjacentHTML('beforeend', '<span class="badge-pulse"></span>');
     }
   }
+  // Actualiza solo el badge flotante de mensajes sin recargar la vista
+  function updateMessagesBadge() {
+    var link = document.querySelector('.tabs a[href="#/mensajes"]');
+    if (!link) return;
+    var old = link.querySelector('.badge-dot');
+    if (old) old.remove();
+    if (state.unreadMessages > 0) {
+      link.insertAdjacentHTML('beforeend', '<span class="badge-dot">' + state.unreadMessages + '</span>');
+    }
+  }
 
   // ------------------------------------------------------------ ingreso
   function showLogin(message) {
