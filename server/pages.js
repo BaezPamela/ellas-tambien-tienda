@@ -273,7 +273,7 @@ router.get('/', wrap(async function (req, res) {
         (s.hero_image
       ? '<section class="hero-banner-wrap">' +
           '<img class="hero-banner-img" src="' + esc(s.hero_image) + '" alt="' + esc(s.hero_title || s.store_name) + '">' +
-          '<a class="hero-banner-btn" href="/tienda">Ver la tienda</a>' +
+          '<a class="hero-banner-btn" href="/tienda">Ver tienda</a>' +
         '</section>'
       : '<section class="hero"><div class="wrap hero-inner">' +
           '<div class="hero-text"><p class="eyebrow">' + esc(s.store_name) + '</p>' +
