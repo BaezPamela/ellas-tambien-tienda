@@ -81,11 +81,7 @@
         : '<p class="free-note">Te faltan ' + S.fmt(freeFrom - subtotal) + ' para tener envío gratis.</p>';
     }
 
-    var waBtn = '<a class="btn ' + (features.orders ? 'btn-ghost' : 'btn-primary') + ' btn-block" target="_blank" rel="noopener" href="' +
-      esc(S.wa(whatsappText(okItems, subtotal))) + '"' + (okItems.length ? '' : ' aria-disabled="true"') + '>' +
-      (features.orders ? 'Pedir por WhatsApp' : 'Enviar pedido por WhatsApp') + '</a>';
-
-    var checkout = features.orders
+     var checkout = features.orders
       ? '<a class="btn btn-primary btn-block" href="/checkout"' + (blocked || !okItems.length ? ' aria-disabled="true"' : '') + '>Finalizar compra</a>'
       : '';
 
@@ -101,7 +97,7 @@
       '<p class="muted" style="margin-top:8px;">' + (features.shipping ? 'El envío se calcula en el siguiente paso. El descuento por pago en efectivo o transferencia se aplica al finalizar la compra.' : 'La entrega se coordina con el local. El descuento por pago en efectivo o transferencia se aplica al finalizar la compra.') + '</p>' +
       freeNote +
       (blocked ? '<p class="warn-text">Quitá las prendas agotadas para continuar.</p>' : '') +
-      checkout + waBtn + '</aside></div>';
+      checkout + '</aside></div>';
   }
 
   root.addEventListener('click', function (e) {
