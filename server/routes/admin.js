@@ -13,6 +13,13 @@ const { requireAuth, requireRole, requireFeature } = require('../lib/auth');
 const settingsLib = require('../lib/settings');
 const orders = require('../lib/orders');
 
+const cloudinary = require('cloudinary').v2;
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
 const features = cfg.features;
 const router = express.Router();
 router.use(requireAuth);
@@ -240,7 +247,6 @@ const upload = multer({
 });
 
 router.post('/products/:id/images', requireRole('owner'), upload.array('photos', 10), wrap(async function (req, res) {
-  const sharp = require('sharp'); // se carga recién acá para que el sitio arranque aunque falte la librería
   const productId = toInt(req.params.id);
   const product = await one('SELECT id, name FROM products WHERE id = ?', [productId]);
   if (!product) throw httpError(404, 'Prenda no encontrada');
@@ -254,22 +260,29 @@ router.post('/products/:id/images', requireRole('owner'), upload.array('photos',
     else alt = product.name + ' en color ' + color.name.toLowerCase();
   }
 
-  fs.mkdirSync(cfg.uploadDir, { recursive: true });
   const next = await one('SELECT COALESCE(MAX(sort_order), 0) AS n FROM product_images WHERE product_id = ?', [productId]);
   let order = Number(next.n);
 
+  // Función para subir un buffer a Cloudinary
+  const uploadToCloudinary = (buffer) => new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: 'ellas-tambien/productos', resource_type: 'image' },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      }
+    );
+    stream.end(buffer);
+  });
+
   for (const file of req.files) {
-    const base = productId + '-' + crypto.randomBytes(6).toString('hex');
-    const big = base + '.webp';
-    const small = base + '-480.webp';
-    await sharp(file.buffer).rotate().resize({ width: 1200, height: 1600, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 80 }).toFile(path.join(cfg.uploadDir, big));
-    await sharp(file.buffer).rotate().resize({ width: 480, height: 640, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 75 }).toFile(path.join(cfg.uploadDir, small));
+    const result = await uploadToCloudinary(file.buffer);
+    const url = result.secure_url;
+    const thumbUrl = url.replace('/upload/', '/upload/w_480,h_640,c_fill,q_auto/');
     order += 1;
     await query(
       'INSERT INTO product_images (product_id, color_id, path, thumb_path, alt, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
-      [productId, colorId, '/uploads/' + big, '/uploads/' + small, alt, order]
+      [productId, colorId, url, thumbUrl, alt, order]
     );
   }
   res.status(201).json({ ok: true, count: req.files.length });
@@ -278,9 +291,19 @@ router.post('/products/:id/images', requireRole('owner'), upload.array('photos',
 router.delete('/images/:id', requireRole('owner'), wrap(async function (req, res) {
   const img = await one('SELECT id, path, thumb_path FROM product_images WHERE id = ?', [toInt(req.params.id)]);
   if (!img) throw httpError(404, 'Foto no encontrada');
-  [img.path, img.thumb_path].forEach(function (p) {
-    fs.unlink(path.join(cfg.uploadDir, path.basename(p)), function () { /* si no existe, no pasa nada */ });
-  });
+
+  // Si la imagen está en Cloudinary, la borramos de ahí también
+  try {
+    const match = img.path.match(/\/upload\/(?:v\d+\/)?(.+?)\.(jpg|jpeg|png|webp)/i);
+    if (match && match[1]) {
+      const publicId = match[1];
+      await cloudinary.uploader.destroy(publicId);
+    }
+  } catch (e) {
+    // Si no se puede borrar de Cloudinary, no bloqueamos el borrado de la base de datos
+    console.error('Error borrando de Cloudinary:', e.message);
+  }
+
   await query('DELETE FROM product_images WHERE id = ?', [img.id]);
   res.json({ ok: true });
 }));
