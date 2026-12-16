@@ -25,7 +25,7 @@ app.use(helmet({
       styleSrc: ["'self'", 'https://fonts.googleapis.com'],
       styleSrcAttr: ["'unsafe-inline'"],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:'],
+      imgSrc: ["'self'", 'data:','https://res.cloudinary.com'],
       connectSrc: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'self'"],
@@ -36,7 +36,7 @@ app.use(helmet({
   }
 }));
 app.use(compression());
-app.use(express.json({ limit: '200kb' }));
+app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
 
 // El panel y la API no se indexan en Google.
