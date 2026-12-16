@@ -275,10 +275,16 @@ router.post('/products/:id/images', requireRole('owner'), upload.array('photos',
     stream.end(buffer);
   });
 
-  for (const file of req.files) {
+    for (const file of req.files) {
     const result = await uploadToCloudinary(file.buffer);
     const url = result.secure_url;
-    const thumbUrl = url.replace('/upload/', '/upload/w_480,h_640,c_fill,q_auto/');
+    const thumbUrl = cloudinary.url(result.public_id, {
+      width: 480,
+      height: 640,
+      crop: 'fill',
+      quality: 'auto',
+      secure: true
+    });
     order += 1;
     await query(
       'INSERT INTO product_images (product_id, color_id, path, thumb_path, alt, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
